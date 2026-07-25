@@ -7,9 +7,14 @@
 ## SINGLE-RASTER INPUT: every index function takes ONE `rast` argument, not
 ## a separate binary mask plus an optional weight overlay. The shape itself
 ## is DERIVED from `rast`: a cell is part of the shape iff its value is
-## neither `NA` nor exactly `0` - `NA` and `0` are both holes, the same
-## precedent `shapeindices` already documents for its own (separate)
-## `weight` argument there.
+## STRICTLY GREATER THAN `0` - `NA`, `0`, and any negative value are all
+## holes alike, the same precedent `shapeindices` already documents for its
+## own (separate) `weight` argument there. Negative values are additionally
+## flagged with a warning (`.check_negative_values()`), not because they're
+## handled any differently, but because they're a common symptom of an
+## unconverted "NA sentinel" (e.g. `-999` for missing data) worth surfacing
+## explicitly rather than letting silently become just another excluded
+## cell.
 ##
 ## `weighted = TRUE/FALSE` (every exported index function's own second
 ## argument) then controls what MASS each valid cell carries, not which
@@ -159,29 +164,106 @@
     invisible(NULL)
 }
 
+#' Hard-error when `rast` has more than one layer. Every index in this
+#' package expects a single-layer SpatRaster throughout: `.valid_cells()`'s
+#' shape/hole rule is defined on ONE layer's own values, and every
+#' downstream computation (cost-distance, moment tensors, distance fields,
+#' minimum-enclosing-circle fitting) assumes a single 2D field, not a
+#' multi-layer stack - there's no defined meaning here for "the shape"
+#' across several layers at once. Checked structurally, before anything
+#' else touches `rast`, rather than left to fail wherever a multi-layer
+#' input first happens to break a downstream computation.
+#' @param rast terra SpatRaster, the exported function's own primary input
+#' @param fn_name character, the calling function's own name, for the
+#'   error message
+#' @return invisible `NULL`
+#' @noRd
+.check_single_layer <- function(rast, fn_name) {
+    if (terra::nlyr(rast) > 1) {
+        stop(fn_name, "(): `rast` has ", terra::nlyr(rast), " layers; every index in this package ",
+             "expects a single-layer SpatRaster - there's no defined \"the shape\" across several ",
+             "layers at once. Select one layer first, e.g. rast[[1]] or rast[[\"layer_name\"]].")
+    }
+    invisible(NULL)
+}
+
+#' Warn (not error, and not exclude - `.valid_cells()` already excludes a
+#' negative cell exactly like `0` or `NA`, unconditionally) when `rast` has
+#' any negative value. Negative values are common in real rasters for a
+#' reason that has nothing to do with excluded/background cells: an
+#' unconverted "NA sentinel" (e.g. `-999` for missing data, a longstanding
+#' GIS convention predating widespread native `NA` support) that the
+#' caller may not have intended to hand off silently as just another
+#' excluded cell rather than genuinely missing data. `.muffle_negative_value_warnings()`
+#' (below) matches on it directly.
+#' @param rast terra SpatRaster, the exported function's own primary input
+#' @param fn_name character, the calling function's own name, for the
+#'   warning message
+#' @return invisible `NULL`
+#' @noRd
+.check_negative_values <- function(rast, fn_name) {
+    min_val <- as.numeric(terra::global(rast, "min", na.rm = TRUE)[1, 1])
+    if (!is.na(min_val) && min_val < 0) {
+        warning(fn_name, "(): `rast` has negative values (minimum ", min_val, "). Every index in ",
+                "this package already treats a cell as OUTSIDE the shape unless its value is ",
+                "strictly greater than 0 - 0, negative values, and NA are all holes alike - so ",
+                "negative cells are excluded already, not used as negative mass. This is a common ",
+                "symptom of an unconverted NA sentinel (e.g. -999 for missing data): if that's what ",
+                "these are, set them to NA explicitly first (rast[rast < 0] <- NA) so it reads as ",
+                "genuinely missing data rather than an excluded-but-still-numeric cell; if they're ",
+                "real data you intend to exclude this way, this warning can be ignored.", call. = FALSE)
+    }
+    invisible(NULL)
+}
+
+#' Evaluate `expr`, muffling any warning whose own message mentions
+#' "negative values" (case-insensitively) - the `.check_negative_values()`
+#' analogue of `.muffle_crs_warnings()`, for the same reason: swallow the
+#' redundant repeats once `gm_shape_indices()` has already told the caller
+#' about the SAME negative-value situation clearly, up front.
+#' @param expr an expression to evaluate
+#' @return the value of `expr`
+#' @noRd
+.muffle_negative_value_warnings <- function(expr) {
+    withCallingHandlers(expr, warning = function(w) {
+        if (grepl("negative values", conditionMessage(w), ignore.case = TRUE)) {
+            invokeRestart("muffleWarning")
+        }
+    })
+}
+
 #' The single boolean "valid cell" indicator every index computes over -
 #' derived directly from `x`: part of the shape iff its value is neither
-#' `NA` nor exactly `0`. One source of truth rather than ad hoc
-#' `is.na()`/`== 0` checks scattered through each index.
+#' `NA` NOR LESS THAN OR EQUAL TO `0` - a cell must be strictly positive to
+#' count as inside the shape. One source of truth rather than ad hoc
+#' `is.na()`/`<= 0` checks scattered through each index.
+#'
+#' Zero, negative values, and `NA` are all holes, identically - not three
+#' separate cases. `.check_negative_values()` (below) warns, but does not
+#' exclude anything itself: a negative cell is excluded by THIS rule
+#' regardless, the warning exists only because negative values are a
+#' common symptom of an unconverted "NA sentinel" (e.g. `-999` for missing
+#' data) the caller may not have intended to hand off silently.
 #'
 #' On a categorical (`terra::is.factor()`) `x`, this treats a cell coded
-#' `0` as a hole even if `0` is one of the raster's own real class levels
-#' (e.g. "0 = water") - deliberately unchanged for categorical input,
-#' since every index's own notion of "shape" is built on this exact rule.
-#' Different from R/morphology.R's own categorical convention (`NA` is the
-#' ONLY background there; every level, including `0`, persists) - not an
-#' inconsistency to reconcile, since the two modules answer different
-#' questions (morphology.R reshapes a raster's own labels; this defines
-#' what "the shape" even is for an index to score) and predate the
-#' categorical-morphology design by this package's entire index-function
-#' half, where "0 = hole" has been the load-bearing shape definition from
-#' the start.
+#' `0` or negative as a hole even if that code is one of the raster's own
+#' real class levels (e.g. "0 = water", or a scheme using negative codes)
+#' - deliberately unchanged for categorical input, since every index's own
+#' notion of "shape" is built on this exact rule. Different from
+#' R/morphology.R's own categorical convention (`NA` is the ONLY
+#' background there; every level, including `0` and negative codes,
+#' persists) - not an inconsistency to reconcile, since the two modules
+#' answer different questions (morphology.R reshapes a raster's own
+#' labels; this defines what "the shape" even is for an index to score)
+#' and predate the categorical-morphology design by this package's entire
+#' index-function half, where "0 (and now negative) = hole" has been the
+#' load-bearing shape definition from the start.
 #' @param x terra SpatRaster (an exported function's own `rast` argument)
 #' @return logical terra SpatRaster
 #' @noRd
 .valid_cells <- function(x) {
     if (!inherits(x, "SpatRaster")) stop("`rast` must be a terra SpatRaster.")
-    !is.na(x) & (x != 0)
+    !is.na(x) & (x > 0)
 }
 
 #' Build an actual rasterized disk at a given cell size and (approximately)

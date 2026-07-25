@@ -5,13 +5,14 @@ make_square_mask <- function(n = 41, inset = 10) {
     r
 }
 
-test_that("gm_shape_indices(which = \"all\") returns all fifteen, matching direct calls exactly", {
+test_that("gm_shape_indices(which = \"all\") returns all sixteen, matching direct calls exactly", {
     r <- make_square_mask()
     # size now reaches all five Monte Carlo indices, including the two
-    # geodesic ones (see R/geodesic-index.R's own file header for why
-    # that used to need a separate n_points argument and no longer
+    # sampled geodesic ones (see R/geodesic-index.R's own file header for
+    # why that used to need a separate n_points argument and no longer
     # does) - kept small here purely for test speed, since each geodesic
-    # unit costs a whole-raster gridDist() sweep, not a coordinate lookup
+    # unit costs a whole-raster gridDist() sweep, not a coordinate lookup.
+    # geodesic_core takes no size/seed at all (it's not Monte Carlo).
     res <- gm_shape_indices(r, size = 25, seed = 1)
 
     expect_equal(names(res), .ALL_GM_INDICES)
@@ -30,23 +31,26 @@ test_that("gm_shape_indices(which = \"all\") returns all fifteen, matching direc
     expect_equal(unname(res["exchange"]), gm_exchange_index(r)$index)
     expect_equal(unname(res["geodesic_span"]), gm_geodesic_span_index(r, size = 25, seed = 1)$index)
     expect_equal(unname(res["geodesic_chord"]), gm_geodesic_chord_index(r, size = 25, seed = 1)$index)
+    expect_equal(unname(res["geodesic_core"]), gm_geodesic_core_index(r)$index)
 })
 
-test_that("which = \"all\" includes the two geodesic indices, matching direct calls with size=", {
+test_that("which = \"all\" includes the three geodesic indices, matching direct calls with size=", {
     r <- make_square_mask()
     res <- gm_shape_indices(r, size = 30, seed = 1)
-    expect_true(all(c("geodesic_span", "geodesic_chord") %in% names(res)))
-    expect_equal(length(res), 15L)
+    expect_true(all(c("geodesic_span", "geodesic_chord", "geodesic_core") %in% names(res)))
+    expect_equal(length(res), 16L)
     expect_equal(unname(res["geodesic_span"]), gm_geodesic_span_index(r, size = 30, seed = 1)$index)
     expect_equal(unname(res["geodesic_chord"]), gm_geodesic_chord_index(r, size = 30, seed = 1)$index)
+    expect_equal(unname(res["geodesic_core"]), gm_geodesic_core_index(r)$index)
 })
 
 test_that("the geodesic indices are reachable via an explicit which= request too, matching direct calls", {
     r <- make_square_mask()
-    res <- gm_shape_indices(r, which = c("hull_ratio", "geodesic_span", "geodesic_chord"), size = 30, seed = 1)
-    expect_equal(names(res), c("hull_ratio", "geodesic_span", "geodesic_chord"))
+    res <- gm_shape_indices(r, which = c("hull_ratio", "geodesic_span", "geodesic_chord", "geodesic_core"), size = 30, seed = 1)
+    expect_equal(names(res), c("hull_ratio", "geodesic_span", "geodesic_chord", "geodesic_core"))
     expect_equal(unname(res["geodesic_span"]), gm_geodesic_span_index(r, size = 30, seed = 1)$index)
     expect_equal(unname(res["geodesic_chord"]), gm_geodesic_chord_index(r, size = 30, seed = 1)$index)
+    expect_equal(unname(res["geodesic_core"]), gm_geodesic_core_index(r)$index)
 })
 
 test_that("a subset via which= returns exactly (and only) those, in canonical order regardless of request order", {

@@ -22,7 +22,7 @@ library(gridmorph)
 library(terra)
 ```
 
-Four of `gridmorph`'s thirteen indices - `gm_depth_index()`,
+Four of `gridmorph`'s `r length(gridmorph:::.ALL_GM_INDICES)` indices - `gm_depth_index()`,
 `gm_polsby_popper_index()`, `gm_reock_index()`, `gm_detour_index()` - work
 by comparing something measured on the raster against a reference value
 for a perfect circle. In each of these four, that reference used to be a

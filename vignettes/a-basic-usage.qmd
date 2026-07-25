@@ -40,6 +40,7 @@ In addition to these, rasters automatically admit a couple more with little diff
 
 - *geodesic span*: interior points
 - *geodesic chord*: perimeter points
+- *geodesic core*: how closely the shape's own weighted geodesic-depth distribution matches an optimally concentrated equal-area reference
 
 For the mathematical grounding and where each index breaks down, see [vignettes in `shapeindices`](https://nkaza.github.io/shapeindices)
 
@@ -215,7 +216,7 @@ names(shapes_stack) <- names(shapes)
 plot(shapes_stack, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, nc = 3)
 ```
 
-# The fifteen indices
+# The indices
 
 Each index has its own function. Naming convention follows `gm_*_index()` (e.g. `gm_moment_isotropy_index()`). Every index takes the
 raster directly and returns a list with
@@ -228,6 +229,7 @@ gm_moment_isotropy_index(shapes$pinwheel)$index
 gm_moment_isotropy_index(shapes$dumbbell)$index
 gm_depth_index(shapes$ring)$index
 gm_geodesic_span_index(shapes$dumbbell, size = 60, seed = 1)$index
+gm_geodesic_core_index(shapes$dumbbell)$index
 ```
 
 `gm_shape_indices()` runs all of them (or a chosen subset via `which`) in
@@ -257,10 +259,13 @@ the ring's own area over the *solid disk* that is its convex hull, since
 punching a hole out of a shape never changes its hull. **The L-shape**
 sits in between on most scores - visibly non-convex from its one notch,
 but only in one place, not spiky like the pinwheel. **`patchy`** scores
-sensibly on thirteen of the fifteen indices - lowest `hull_ratio` and
+sensibly on every index except `geodesic_span` and `geodesic_chord`,
+whose entries are `NA` (more on that below) - lowest `hull_ratio` and
 `polsby_popper` of any shape here, exactly as you'd expect from several
-small, scattered pieces - but its `geodesic_span` and `geodesic_chord`
-entries are `NA` (more on that below)
+small, scattered pieces. `geodesic_core` is a useful contrast with its
+two geodesic siblings here: it's built to tolerate disconnected pieces
+(see `?gm_geodesic_core_index`), so it scores normally on `patchy` where
+`geodesic_span`/`geodesic_chord` can't.
 
 `gm_shape_indices()` also accepts a subset:
 
@@ -328,7 +333,7 @@ scaling <- do.call(rbind, lapply(c(2, 5, 10, 20, 40, 80), function(np) {
              `shapeindices (Monte Carlo)` = round(t_vec[["elapsed"]], 2),
              check.names = FALSE)
 }))
-knitr::kable(format = "html", scaling, caption = "Seconds for all fifteen gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area.")
+knitr::kable(format = "html", scaling, caption = paste0("Seconds for all ", nrow(all_results), " gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area."))
 ```
 
 At fixed total area, `gridmorph`'s own cost stays essentially flat as

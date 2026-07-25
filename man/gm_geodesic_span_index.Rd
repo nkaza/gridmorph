@@ -13,9 +13,14 @@ gm_geodesic_span_index(
 )
 }
 \arguments{
-\item{rast}{a terra SpatRaster. The shape is derived directly from
-\code{rast}: a cell is part of the shape iff its own value is neither \code{NA}
-nor exactly \code{0} - both are holes, no separate mask argument.}
+\item{rast}{a terra SpatRaster, single-layer only (a multi-layer input
+errors immediately). The shape is derived directly from \code{rast}: a
+cell is part of the shape iff its own value is strictly greater than
+\code{0} - \code{NA}, \code{0}, and any negative value are all holes alike, no
+separate mask argument. A negative value fires a warning (not an
+error, and it's excluded exactly like \code{0}/\code{NA} either way) since it's
+a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
+missing data) rather than genuinely intended as excluded shape.}
 
 \item{weighted}{logical, default \code{TRUE}. When \code{TRUE}, \code{rast}'s own cell
 values are used as the density/mass throughout. When \code{FALSE}, every
@@ -32,54 +37,17 @@ categorical rasters unless the codes really are meant as magnitudes.
 This check never fires on non-categorical (including plain binary
 0/1) rasters, so \code{weighted = TRUE} is always safe there.}
 
-\item{size}{number of interior points to sample as sources - matches
-\code{gm_span_index()}'s own argument name and meaning (see file header),
-though each source costs a whole-raster \code{terra::gridDist()} call, a
-substantially higher per-point cost than \code{gm_span_index()}'s own
-closed-form Euclidean distance. Checked against a memory/time-derived
-ceiling before running.}
+\item{size}{number of interior points to sample as sources. Checked against cost ceiling.}
 
-\item{seed}{optional RNG seed}
+\item{seed}{optional RNG seed.}
 
-\item{n_bins}{integer, the exact/binned threshold and bin count for the
-weighted reference's concentric-rings construction - see
-\code{gm_span_index()}'s own doc for the same parameter's meaning}
+\item{n_bins}{integer, exact/binned threshold and bin count for the weighted reference.}
 }
 \value{
-\code{list(index, D, D_ref, area, n_valid_cells)}
+list(index, D, D_ref, area, n_valid_cells)
 }
 \description{
 Mean GEODESIC distance between two random interior points, relative to
-an equal-area circle - the raster analogue of a shape-confined-path
-variant of \code{shapeindices::span_index()} (see file header; deferred in
-the vector package for lacking cheap shortest-path machinery, not
-needed here). \code{index = D_ref/D}, in \verb{(0, 1]}, \verb{= 1} iff the shape is
-(almost everywhere) a disk. Distinct from \code{gm_span_index()} (same
-construction, Euclidean straight-line distance instead) - the two agree
-exactly on any CONVEX shape (where the straight line between two
-interior points never leaves it) and diverge only once concavity forces
-a detour.
-}
-\details{
-\code{size} draws K interior points as SOURCES; each source's own
-contribution is the exact weighted mean of its own \code{gridDist()} field
-(see file header for why this beats sampling a partner, and why
-\code{size} means the same thing here as it does everywhere else in this
-package now). Checked against a memory/time-derived ceiling before
-running (\code{formula = "geodesic"}, R/utils.R); hard-stops, not a silent
-clamp, if exceeded.
-
-BOTH \code{D} and \code{D_ref} carry real Monte Carlo noise - more than
-\code{gm_span_index()}'s own estimate at a comparable sample size, since
-\code{terra::gridDist()}'s own angular quantization adds variability on top
-of ordinary point-sampling noise (verified: several percent spread
-across seeds even at \code{size = 200} on a test disk). Increase \code{size} for
-a more precise answer; there is no way to eliminate this noise
-entirely the way the closed-form Euclidean reference has none.
-}
-\examples{
-r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 40, crs = "local")
-terra::values(r) <- 0
-r[10:30, 10:30] <- 1
-gm_geodesic_span_index(r, size = 25, seed = 1)$index
+an equal-area circle. Agrees with gm_span_index on convex shapes,
+diverging when concavity forces a detour.
 }

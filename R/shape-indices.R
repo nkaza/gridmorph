@@ -10,9 +10,12 @@
 ## index, a genuinely expensive shared cost), gridmorph has no analogous
 ## expensive shared setup: `.valid_cells()`/`.mass_raster()` are cheap
 ## per-call raster derivations, not worth hoisting out. What IS worth
-## doing once, not once per requested index: the planar-CRS check -
-## calling all 15 index functions independently on a missing-CRS raster
-## would otherwise print the same "no CRS" warning 15 times.
+## doing once, not once per requested index: the planar-CRS, negative-
+## value, and categorical-weighted checks - calling all sixteen index
+## functions independently on the same raster would otherwise print each
+## of their warnings up to sixteen times over (single-layer is the one
+## exception: it's a hard stop, so it only ever needs to fire once,
+## anywhere, to end the whole call).
 
 ## canonical order - also what "all" expands to, and what the returned
 ## vector's own names appear in regardless of the order `which` was given.
@@ -23,12 +26,12 @@
 ## n_cells) - size sequential whole-raster terra::gridDist() calls (see
 ## R/geodesic-index.R's own file header) - a substantially higher cost
 ## than every other index here (all O(size) or cheaper): user's own
-## explicit call, "all" should mean all fifteen, not thirteen-plus-two-
+## explicit call, "all" should mean all sixteen, not thirteen-plus-three-
 ## you-have-to-know-to-ask-for.
 .ALL_GM_INDICES <- c("depth", "moment_of_inertia", "moment_isotropy", "directional_balance",
                      "convexity", "span", "radial_concentration", "hull_ratio", "polsby_popper",
                      "width_length_ratio", "reock", "detour", "exchange",
-                     "geodesic_span", "geodesic_chord")
+                     "geodesic_span", "geodesic_chord", "geodesic_core")
 
 ## the six classic metrics take no weighted/size/seed/n_bins arguments at
 ## all - see classical-metrics.R's own file header for why
@@ -68,7 +71,7 @@
 #'
 #' @param rast a terra SpatRaster - see [gm_depth_index()] for the shared
 #'   shape/hole conventions every index in this package uses.
-#' @param which `"all"` (default, expands to all fifteen values below), or
+#' @param which `"all"` (default, expands to all sixteen values below), or
 #'   a character vector naming a subset - each listed here with the
 #'   function it actually calls, since the `which` string and the
 #'   function name aren't identical:
@@ -99,17 +102,17 @@
 #'     memory/time ceiling, for this one - see `...` below.
 #'   * `"geodesic_chord"` - [gm_geodesic_chord_index()] - same cost note
 #'     and same `size` argument as `"geodesic_span"` above.
+#'   * `"geodesic_core"` - [gm_geodesic_core_index()]
 #'
 #'   The first thirteen names are the same short names
 #'   `shapeindices::shape_indices()` uses, so results from the two
 #'   packages line up directly for those (`shapeindices` has no
 #'   geodesic-distance indices to compare against - see
 #'   `shapeindices/explorations/NOTES-future-indices.md`). An
-#'   unrecognised name in `which` errors immediately, listing all fifteen
+#'   unrecognised name in `which` errors immediately, listing all sixteen
 #'   valid values.
 #' @param ... passed to whichever of the requested index functions accept
-#'   each named argument (e.g. `weighted` is accepted by `"depth"` through
-#'   `"radial_concentration"` and `"geodesic_span"`, silently ignored for
+#'   each named argument ( silently ignored for
 #'   the six classic metrics and `"geodesic_chord"`, none of which have a
 #'   weighted form - see each's own file header for why; `size`/`seed`
 #'   are accepted by all five Monte Carlo indices now, including the two
@@ -144,7 +147,9 @@
 #' @export
 gm_shape_indices <- function(rast, which = "all", ...) {
     which <- .resolve_which(which)
+    .check_single_layer(rast, "gm_shape_indices")
     .check_planar_crs(rast, "gm_shape_indices")
+    .check_negative_values(rast, "gm_shape_indices")
     dots <- list(...)
     # weighted defaults to TRUE, matching every weighted-capable index's
     # own default - warn ONCE here, up front, same treatment as the
@@ -154,13 +159,17 @@ gm_shape_indices <- function(rast, which = "all", ...) {
     if (weighted && terra::is.factor(rast)) .warn_categorical_weighted(rast)
 
     out <- c()
-    # every individual gm_*_index() call re-checks the planar CRS (and,
-    # for the seven weighted-capable ones, the categorical-raster
-    # condition) on its own - already told the caller once, above; muffle
-    # the redundant repeats of both (missing-CRS warnings and the
+    # every individual gm_*_index() call re-checks the planar CRS, the
+    # negative-value condition, and (for the seven weighted-capable ones)
+    # the categorical-raster condition on its own - already told the
+    # caller once, above; muffle the redundant repeats of all three
+    # (missing-CRS warnings, the negative-value warning, and the
     # categorical-weighted warning only - a geographic CRS already
-    # stopped everything at the .check_planar_crs() call above)
-    .muffle_crs_warnings(.muffle_categorical_warnings({
+    # stopped everything at the .check_planar_crs() call above, and
+    # .check_single_layer() above needs no muffling of its own: it's a
+    # hard stop, so it either already ended the whole call or never fires
+    # again below)
+    .muffle_crs_warnings(.muffle_categorical_warnings(.muffle_negative_value_warnings({
         if ("depth" %in% which) {
             out["depth"] <- do.call(gm_depth_index, c(list(rast = rast), .dots_for(gm_depth_index, dots)))$index
         }
@@ -194,7 +203,10 @@ gm_shape_indices <- function(rast, which = "all", ...) {
         if ("geodesic_chord" %in% which) {
             out["geodesic_chord"] <- do.call(gm_geodesic_chord_index, c(list(rast = rast), .dots_for(gm_geodesic_chord_index, dots)))$index
         }
-    }))
+        if ("geodesic_core" %in% which) {
+            out["geodesic_core"] <- do.call(gm_geodesic_core_index, c(list(rast = rast), .dots_for(gm_geodesic_core_index, dots)))$index
+        }
+    })))
 
     out[which]
 }

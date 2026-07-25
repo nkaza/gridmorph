@@ -52,7 +52,9 @@
 #' @export
 gm_convexity_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_convexity_index")
     .check_planar_crs(rast, "gm_convexity_index")
+    .check_negative_values(rast, "gm_convexity_index")
     valid <- .valid_cells(rast)
     w <- .mass_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])

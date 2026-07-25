@@ -126,7 +126,9 @@
 #' @export
 gm_moment_of_inertia_index <- function(rast, weighted = TRUE, n_bins = 1000) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_moment_of_inertia_index")
     .check_planar_crs(rast, "gm_moment_of_inertia_index")
+    .check_negative_values(rast, "gm_moment_of_inertia_index")
     valid <- .valid_cells(rast)
     w <- .mass_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
@@ -160,7 +162,9 @@ gm_moment_of_inertia_index <- function(rast, weighted = TRUE, n_bins = 1000) {
 #' @export
 gm_moment_isotropy_index <- function(rast, weighted = TRUE) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_moment_isotropy_index")
     .check_planar_crs(rast, "gm_moment_isotropy_index")
+    .check_negative_values(rast, "gm_moment_isotropy_index")
     valid <- .valid_cells(rast)
     w <- .mass_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
@@ -195,7 +199,9 @@ gm_moment_isotropy_index <- function(rast, weighted = TRUE) {
 #' @export
 gm_directional_balance_index <- function(rast, weighted = TRUE) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_directional_balance_index")
     .check_planar_crs(rast, "gm_directional_balance_index")
+    .check_negative_values(rast, "gm_directional_balance_index")
     valid <- .valid_cells(rast)
     w <- .mass_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])

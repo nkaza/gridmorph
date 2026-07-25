@@ -13,9 +13,14 @@ gm_radial_concentration_index(
 )
 }
 \arguments{
-\item{rast}{a terra SpatRaster. The shape is derived directly from
-\code{rast}: a cell is part of the shape iff its own value is neither \code{NA}
-nor exactly \code{0} - both are holes, no separate mask argument.}
+\item{rast}{a terra SpatRaster, single-layer only (a multi-layer input
+errors immediately). The shape is derived directly from \code{rast}: a
+cell is part of the shape iff its own value is strictly greater than
+\code{0} - \code{NA}, \code{0}, and any negative value are all holes alike, no
+separate mask argument. A negative value fires a warning (not an
+error, and it's excluded exactly like \code{0}/\code{NA} either way) since it's
+a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
+missing data) rather than genuinely intended as excluded shape.}
 
 \item{weighted}{logical, default \code{TRUE}. When \code{TRUE}, \code{rast}'s own cell
 values are used as the density/mass throughout. When \code{FALSE}, every

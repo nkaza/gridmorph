@@ -10,7 +10,7 @@ gm_shape_indices(rast, which = "all", ...)
 \item{rast}{a terra SpatRaster - see \code{\link[=gm_depth_index]{gm_depth_index()}} for the shared
 shape/hole conventions every index in this package uses.}
 
-\item{which}{\code{"all"} (default, expands to all fifteen values below), or
+\item{which}{\code{"all"} (default, expands to all sixteen values below), or
 a character vector naming a subset - each listed here with the
 function it actually calls, since the \code{which} string and the
 function name aren't identical:
@@ -41,6 +41,7 @@ be far too slow, or exceed geodesic's own (much stricter)
 memory/time ceiling, for this one - see \code{...} below.
 \item \code{"geodesic_chord"} - \code{\link[=gm_geodesic_chord_index]{gm_geodesic_chord_index()}} - same cost note
 and same \code{size} argument as \code{"geodesic_span"} above.
+\item \code{"geodesic_core"} - \code{\link[=gm_geodesic_core_index]{gm_geodesic_core_index()}}
 }
 
 The first thirteen names are the same short names
@@ -48,12 +49,11 @@ The first thirteen names are the same short names
 packages line up directly for those (\code{shapeindices} has no
 geodesic-distance indices to compare against - see
 \code{shapeindices/explorations/NOTES-future-indices.md}). An
-unrecognised name in \code{which} errors immediately, listing all fifteen
+unrecognised name in \code{which} errors immediately, listing all sixteen
 valid values.}
 
 \item{...}{passed to whichever of the requested index functions accept
-each named argument (e.g. \code{weighted} is accepted by \code{"depth"} through
-\code{"radial_concentration"} and \code{"geodesic_span"}, silently ignored for
+each named argument ( silently ignored for
 the six classic metrics and \code{"geodesic_chord"}, none of which have a
 weighted form - see each's own file header for why; \code{size}/\code{seed}
 are accepted by all five Monte Carlo indices now, including the two

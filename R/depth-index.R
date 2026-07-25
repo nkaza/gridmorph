@@ -173,9 +173,14 @@
 #' `shapeindices::depth_index()`. Handles holes and multi-part shapes with
 #' no special-casing at all: they're just cells with different values in
 #' one grid.
-#' @param rast a terra SpatRaster. The shape is derived directly from
-#'   `rast`: a cell is part of the shape iff its own value is neither `NA`
-#'   nor exactly `0` - both are holes, no separate mask argument.
+#' @param rast a terra SpatRaster, single-layer only (a multi-layer input
+#'   errors immediately). The shape is derived directly from `rast`: a
+#'   cell is part of the shape iff its own value is strictly greater than
+#'   `0` - `NA`, `0`, and any negative value are all holes alike, no
+#'   separate mask argument. A negative value fires a warning (not an
+#'   error, and it's excluded exactly like `0`/`NA` either way) since it's
+#'   a common symptom of an unconverted "NA sentinel" (e.g. `-999` for
+#'   missing data) rather than genuinely intended as excluded shape.
 #' @param weighted logical, default `TRUE`. When `TRUE`, `rast`'s own cell
 #'   values are used as the density/mass throughout. When `FALSE`, every
 #'   valid cell is treated as equally massed regardless of `rast`'s actual
@@ -212,7 +217,9 @@
 #' @export
 gm_depth_index <- function(rast, weighted = TRUE, n_bins = 1000) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_depth_index")
     .check_planar_crs(rast, "gm_depth_index")
+    .check_negative_values(rast, "gm_depth_index")
     valid <- .valid_cells(rast)
     w <- .mass_raster(rast, valid, weighted)
 

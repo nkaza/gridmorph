@@ -7,47 +7,24 @@
 gm_geodesic_chord_index(rast, size = 40, seed = NULL)
 }
 \arguments{
-\item{rast}{a terra SpatRaster. The shape is derived directly from
-\code{rast}: a cell is part of the shape iff its own value is neither \code{NA}
-nor exactly \code{0} - both are holes, no separate mask argument.}
+\item{rast}{a terra SpatRaster, single-layer only (a multi-layer input
+errors immediately). The shape is derived directly from \code{rast}: a
+cell is part of the shape iff its own value is strictly greater than
+\code{0} - \code{NA}, \code{0}, and any negative value are all holes alike, no
+separate mask argument. A negative value fires a warning (not an
+error, and it's excluded exactly like \code{0}/\code{NA} either way) since it's
+a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
+missing data) rather than genuinely intended as excluded shape.}
 
-\item{size}{number of boundary points to sample as sources - matches
-\code{gm_span_index()}'s own argument name and meaning. Checked against a
-memory/time-derived ceiling before running.}
+\item{size}{number of boundary points to sample as sources.}
 
-\item{seed}{optional RNG seed}
+\item{seed}{optional RNG seed.}
 }
 \value{
-\code{list(index, D, D_ref, area, n_valid_cells, n_boundary_cells)}
+list(index, D, D_ref, area, n_valid_cells, n_boundary_cells)
 }
 \description{
-Mean GEODESIC distance between two random points on the shape's own
-BOUNDARY, relative to an equal-area circle - the raster analogue of
-Angel, Parent & Civco (2010)'s "Traversal Index" (see file header for
-the naming choice and why it's called "chord" here, not "traversal").
-\code{index = D_ref/D}, in \verb{(0, 1]}, \verb{= 1} iff the shape is (almost
-everywhere) a disk.
-}
-\details{
-No \code{weighted} argument - boundary cells carry no interior mass to
-weight by (see file header), matching \code{gm_hull_ratio_index()}/
-\code{gm_polsby_popper_index()}/etc.'s convention of omitting the argument
-entirely rather than silently ignoring it.
-
-\code{size} SOURCE points are drawn WITHOUT replacement from the finite set
-of boundary cells (capped at however many exist, with a warning if
-\code{size} had to be reduced) - a genuinely different, and still correct,
-convention from \code{gm_geodesic_span_index()}'s own with-replacement
-interior sampling: there is no density to weight by here, so plain
-uniform sampling over a known finite population is both simpler and
-avoids any duplicate-source risk by construction. Each source's own
-contribution is the exact UNWEIGHTED mean distance to every OTHER
-boundary cell (see \code{gm_geodesic_span_index()}'s own doc, and the file
-header, for why this beats sampling a partner).
-}
-\examples{
-r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 40, crs = "local")
-terra::values(r) <- 0
-r[10:30, 10:30] <- 1
-gm_geodesic_chord_index(r, size = 25, seed = 1)$index
+Mean GEODESIC distance between two random points on the boundary,
+relative to an equal-area circle (Raster analogue of Angel et al.'s
+Traversal Index). Sampled uniformly without replacement.
 }

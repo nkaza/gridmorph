@@ -347,9 +347,14 @@
 #' area / area(convex hull), in `(0, 1]`, `1` = the shape is convex (equals
 #' its own convex hull). No `weighted` argument - see this file's own
 #' header for why area/hull are structurally unweighted quantities.
-#' @param rast a terra SpatRaster. The shape is derived directly from
-#'   `rast`: a cell is part of the shape iff its own value is neither `NA`
-#'   nor exactly `0` - both are holes, no separate mask argument.
+#' @param rast a terra SpatRaster, single-layer only (a multi-layer input
+#'   errors immediately). The shape is derived directly from `rast`: a
+#'   cell is part of the shape iff its own value is strictly greater than
+#'   `0` - `NA`, `0`, and any negative value are all holes alike, no
+#'   separate mask argument. A negative value fires a warning (not an
+#'   error, and it's excluded exactly like `0`/`NA` either way) since it's
+#'   a common symptom of an unconverted "NA sentinel" (e.g. `-999` for
+#'   missing data) rather than genuinely intended as excluded shape.
 #' @return `list(index, area, hull_area, hull, n_valid_cells)`. `hull` is
 #'   the convex hull itself, a terra SpatVector, for plotting.
 #' @examples
@@ -360,7 +365,9 @@
 #' @export
 gm_hull_ratio_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_hull_ratio_index")
     .check_planar_crs(rast, "gm_hull_ratio_index")
+    .check_negative_values(rast, "gm_hull_ratio_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
@@ -416,7 +423,9 @@ gm_hull_ratio_index <- function(rast) {
 #' @export
 gm_polsby_popper_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_polsby_popper_index")
     .check_planar_crs(rast, "gm_polsby_popper_index")
+    .check_negative_values(rast, "gm_polsby_popper_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
@@ -463,7 +472,9 @@ gm_polsby_popper_index <- function(rast) {
 #' @export
 gm_width_length_ratio_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_width_length_ratio_index")
     .check_planar_crs(rast, "gm_width_length_ratio_index")
+    .check_negative_values(rast, "gm_width_length_ratio_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
 
@@ -520,7 +531,9 @@ gm_width_length_ratio_index <- function(rast) {
 #' @export
 gm_reock_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_reock_index")
     .check_planar_crs(rast, "gm_reock_index")
+    .check_negative_values(rast, "gm_reock_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
@@ -585,7 +598,9 @@ gm_reock_index <- function(rast) {
 #' @export
 gm_detour_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_detour_index")
     .check_planar_crs(rast, "gm_detour_index")
+    .check_negative_values(rast, "gm_detour_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
@@ -633,7 +648,9 @@ gm_detour_index <- function(rast) {
 #' @export
 gm_exchange_index <- function(rast) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
+    .check_single_layer(rast, "gm_exchange_index")
     .check_planar_crs(rast, "gm_exchange_index")
+    .check_negative_values(rast, "gm_exchange_index")
     valid <- .valid_cells(rast)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
