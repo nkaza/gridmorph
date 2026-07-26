@@ -17,9 +17,14 @@ gm_polsby_popper_index(rast)
 
 - rast:
 
-  a terra SpatRaster. The shape is derived directly from `rast`: a cell
-  is part of the shape iff its own value is neither `NA` nor exactly
-  `0` - both are holes, no separate mask argument.
+  a terra SpatRaster, single-layer only (a multi-layer input errors
+  immediately). The shape is derived directly from `rast`: a cell is
+  part of the shape iff its own value is strictly greater than `0` -
+  `NA`, `0`, and any negative value are all holes alike, no separate
+  mask argument. A negative value fires a warning (not an error, and
+  it's excluded exactly like `0`/`NA` either way) since it's a common
+  symptom of an unconverted "NA sentinel" (e.g. `-999` for missing data)
+  rather than genuinely intended as excluded shape.
 
 ## Value
 

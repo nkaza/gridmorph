@@ -6,7 +6,7 @@ library(gridmorph)
 library(terra)
 ```
 
-Four of `gridmorph`’s thirteen indices -
+Four of `gridmorph`’s 16 indices -
 [`gm_depth_index()`](https://nkaza.github.io/gridmorph/reference/gm_depth_index.md),
 [`gm_polsby_popper_index()`](https://nkaza.github.io/gridmorph/reference/gm_polsby_popper_index.md),
 [`gm_reock_index()`](https://nkaza.github.io/gridmorph/reference/gm_reock_index.md),

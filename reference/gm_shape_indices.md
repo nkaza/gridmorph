@@ -19,7 +19,7 @@ gm_shape_indices(rast, which = "all", ...)
 
 - which:
 
-  `"all"` (default, expands to all fifteen values below), or a character
+  `"all"` (default, expands to all sixteen values below), or a character
   vector naming a subset - each listed here with the function it
   actually calls, since the `which` string and the function name aren't
   identical:
@@ -82,30 +82,32 @@ gm_shape_indices(rast, which = "all", ...)
     [`gm_geodesic_chord_index()`](https://nkaza.github.io/gridmorph/reference/gm_geodesic_chord_index.md) -
     same cost note and same `size` argument as `"geodesic_span"` above.
 
+  - `"geodesic_core"` -
+    [`gm_geodesic_core_index()`](https://nkaza.github.io/gridmorph/reference/gm_geodesic_core_index.md)
+
   The first thirteen names are the same short names
   [`shapeindices::shape_indices()`](https://nkaza.github.io/shapeindices/reference/shape_indices.html)
   uses, so results from the two packages line up directly for those
   (`shapeindices` has no geodesic-distance indices to compare against -
   see `shapeindices/explorations/NOTES-future-indices.md`). An
-  unrecognised name in `which` errors immediately, listing all fifteen
+  unrecognised name in `which` errors immediately, listing all sixteen
   valid values.
 
 - ...:
 
   passed to whichever of the requested index functions accept each named
-  argument (e.g. `weighted` is accepted by `"depth"` through
-  `"radial_concentration"` and `"geodesic_span"`, silently ignored for
-  the six classic metrics and `"geodesic_chord"`, none of which have a
-  weighted form - see each's own file header for why; `size`/`seed` are
-  accepted by all five Monte Carlo indices now, including the two
-  geodesic ones - same argument name AND same statistical meaning
-  everywhere (see R/geodesic-index.R's own file header for why this used
-  to need a separate `n_points` name and no longer does). Cost per unit
-  of `size` is NOT unified, though, and this has a real consequence for
-  `gm_shape_indices()` specifically: `size` is checked against each
-  requested index's OWN memory/time ceiling (`.check_mc_size()`), and
-  that check hard-stops - it does not warn and continue - so a `size`
-  sensible for the three cheap point/line-based indices can still exceed
+  argument ( silently ignored for the six classic metrics and
+  `"geodesic_chord"`, none of which have a weighted form - see each's
+  own file header for why; `size`/`seed` are accepted by all five Monte
+  Carlo indices now, including the two geodesic ones - same argument
+  name AND same statistical meaning everywhere (see R/geodesic-index.R's
+  own file header for why this used to need a separate `n_points` name
+  and no longer does). Cost per unit of `size` is NOT unified, though,
+  and this has a real consequence for `gm_shape_indices()` specifically:
+  `size` is checked against each requested index's OWN memory/time
+  ceiling (`.check_mc_size()`), and that check hard-stops - it does not
+  warn and continue - so a `size` sensible for the three cheap
+  point/line-based indices can still exceed
   [`gm_geodesic_span_index()`](https://nkaza.github.io/gridmorph/reference/gm_geodesic_span_index.md)/
   [`gm_geodesic_chord_index()`](https://nkaza.github.io/gridmorph/reference/gm_geodesic_chord_index.md)'s
   own much stricter ceiling and abort the WHOLE call, including the
@@ -143,6 +145,8 @@ gm_shape_indices(r, size = 1000, seed = 1)
 #>            1.0000000            0.6979405            0.9150637 
 #>             exchange        geodesic_span       geodesic_chord 
 #>            0.9092971            0.9788181            0.9733866 
+#>        geodesic_core 
+#>            0.9186095 
 
 # a subset
 gm_shape_indices(r, which = c("hull_ratio", "polsby_popper", "reock"))

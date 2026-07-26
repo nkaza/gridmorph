@@ -21,7 +21,7 @@ why."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gridmorph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,9 +74,14 @@ why.</p>
 
 
 <dl><dt id="arg-rast">rast<a class="anchor" aria-label="anchor" href="#arg-rast"></a></dt>
-<dd><p>a terra SpatRaster. The shape is derived directly from
-<code>rast</code>: a cell is part of the shape iff its own value is neither <code>NA</code>
-nor exactly <code>0</code> - both are holes, no separate mask argument.</p></dd>
+<dd><p>a terra SpatRaster, single-layer only (a multi-layer input
+errors immediately). The shape is derived directly from <code>rast</code>: a
+cell is part of the shape iff its own value is strictly greater than
+<code>0</code> - <code>NA</code>, <code>0</code>, and any negative value are all holes alike, no
+separate mask argument. A negative value fires a warning (not an
+error, and it's excluded exactly like <code>0</code>/<code>NA</code> either way) since it's
+a common symptom of an unconverted "NA sentinel" (e.g. <code>-999</code> for
+missing data) rather than genuinely intended as excluded shape.</p></dd>
 
 </dl></div>
     <div class="section level2">

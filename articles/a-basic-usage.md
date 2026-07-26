@@ -30,6 +30,8 @@ constrained shortest path distance to euclidean distance. The domain
 
 - *geodesic span*: interior points
 - *geodesic chord*: perimeter points
+- *geodesic core*: how closely the shape’s own weighted geodesic-depth
+  distribution matches an optimally concentrated equal-area reference
 
 For the mathematical grounding and where each index breaks down, see
 [vignettes in `shapeindices`](https://nkaza.github.io/shapeindices)
@@ -213,7 +215,7 @@ plot(shapes_stack, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, 
 
 ![](a-basic-usage_files/figure-html/shapes-1.png)
 
-## 2 The fifteen indices
+## 2 The indices
 
 Each index has its own function. Naming convention follows
 `gm_*_index()`
@@ -259,6 +261,13 @@ gm_geodesic_span_index(shapes$dumbbell, size = 60, seed = 1)$index
 
     [1] 0.6632309
 
+``` r
+
+gm_geodesic_core_index(shapes$dumbbell)$index
+```
+
+    [1] 0.5775182
+
 [`gm_shape_indices()`](https://nkaza.github.io/gridmorph/reference/gm_shape_indices.md)
 runs all of them (or a chosen subset via `which`) in one call and
 returns a named vector. `size` here has to serve all five Monte Carlo
@@ -276,21 +285,22 @@ knitr::kable(format = "html", round(all_results, 3))
 
 |                      |  disk | pinwheel | dumbbell |  ring |     L | patchy |
 |:---------------------|------:|---------:|---------:|------:|------:|-------:|
-| depth                | 1.001 |    0.408 |    0.665 | 0.425 | 0.675 |  0.442 |
-| moment_of_inertia    | 1.000 |    0.527 |    0.411 | 0.523 | 0.689 |  0.160 |
-| moment_isotropy      | 1.000 |    1.000 |    0.093 | 1.000 | 0.400 |  0.727 |
-| directional_balance  | 1.000 |    0.999 |    0.999 | 1.000 | 0.926 |  0.893 |
-| convexity            | 1.000 |    0.794 |    0.897 | 0.594 | 0.941 |  0.505 |
-| span                 | 1.014 |    0.806 |    0.662 | 0.711 | 0.787 |  0.406 |
-| radial_concentration | 1.023 |    0.750 |    0.661 | 0.727 | 0.838 |  0.409 |
-| hull_ratio           | 0.968 |    0.478 |    0.710 | 0.666 | 0.803 |  0.300 |
-| polsby_popper        | 0.978 |    0.160 |    0.465 | 0.280 | 0.593 |  0.136 |
-| width_length_ratio   | 1.000 |    1.000 |    0.407 | 1.000 | 1.000 |  0.775 |
-| reock                | 0.996 |    0.345 |    0.354 | 0.687 | 0.447 |  0.181 |
-| detour               | 0.997 |    0.641 |    0.747 | 0.828 | 0.806 |  0.487 |
-| exchange             | 0.993 |    0.591 |    0.438 | 0.550 | 0.726 |  0.028 |
+| depth                | 1.001 |    0.408 |    0.665 | 0.425 | 0.675 |  0.393 |
+| moment_of_inertia    | 1.000 |    0.527 |    0.411 | 0.523 | 0.689 |  0.164 |
+| moment_isotropy      | 1.000 |    1.000 |    0.093 | 1.000 | 0.400 |  0.058 |
+| directional_balance  | 1.000 |    0.999 |    0.999 | 1.000 | 0.926 |  0.690 |
+| convexity            | 1.000 |    0.794 |    0.897 | 0.594 | 0.941 |  0.666 |
+| span                 | 1.014 |    0.806 |    0.662 | 0.711 | 0.787 |  0.465 |
+| radial_concentration | 1.023 |    0.750 |    0.661 | 0.727 | 0.838 |  0.450 |
+| hull_ratio           | 0.968 |    0.478 |    0.710 | 0.666 | 0.803 |  0.389 |
+| polsby_popper        | 0.978 |    0.160 |    0.465 | 0.280 | 0.593 |  0.114 |
+| width_length_ratio   | 1.000 |    1.000 |    0.407 | 1.000 | 1.000 |  0.371 |
+| reock                | 0.996 |    0.345 |    0.354 | 0.687 | 0.447 |  0.165 |
+| detour               | 0.997 |    0.641 |    0.747 | 0.828 | 0.806 |  0.520 |
+| exchange             | 0.993 |    0.591 |    0.438 | 0.550 | 0.726 |  0.243 |
 | geodesic_span        | 0.999 |    0.603 |    0.681 | 0.694 | 0.823 |     NA |
 | geodesic_chord       | 0.996 |    0.774 |    0.843 | 0.877 | 0.913 |     NA |
+| geodesic_core        | 0.997 |    0.253 |    0.578 | 0.299 | 0.628 |  0.217 |
 
 A few things worth noticing in that table. **Pinwheel vs. dumbbell** is
 the clearest illustration that `moment_isotropy` and `convexity` measure
@@ -309,10 +319,15 @@ expect: the ring’s own area over the *solid disk* that is its convex
 hull, since punching a hole out of a shape never changes its hull. **The
 L-shape** sits in between on most scores - visibly non-convex from its
 one notch, but only in one place, not spiky like the pinwheel.
-**`patchy`** scores sensibly on thirteen of the fifteen indices - lowest
+**`patchy`** scores sensibly on every index except `geodesic_span` and
+`geodesic_chord`, whose entries are `NA` (more on that below) - lowest
 `hull_ratio` and `polsby_popper` of any shape here, exactly as you’d
-expect from several small, scattered pieces - but its `geodesic_span`
-and `geodesic_chord` entries are `NA` (more on that below)
+expect from several small, scattered pieces. `geodesic_core` is a useful
+contrast with its two geodesic siblings here: it’s built to tolerate
+disconnected pieces (see
+[`?gm_geodesic_core_index`](https://nkaza.github.io/gridmorph/reference/gm_geodesic_core_index.md)),
+so it scores normally on `patchy` where `geodesic_span`/`geodesic_chord`
+can’t.
 
 [`gm_shape_indices()`](https://nkaza.github.io/gridmorph/reference/gm_shape_indices.md)
 also accepts a subset:
@@ -340,7 +355,7 @@ p <- terra::patches(shapes$patchy, directions = 8, zeroAsNA = TRUE)
 terra::global(p, "max", na.rm = TRUE)[[1]]  # number of disjoint pieces
 ```
 
-    [1] 5
+    [1] 7
 
 Due to this representational convenience, many of the indices
 automatically deal with multiple parts and holes treating them
@@ -353,13 +368,9 @@ gm_geodesic_span_index(shapes$patchy, size = 60, seed = 1)$index
 ```
 
     Warning in .warn_disconnected("gm_geodesic_span_index"):
-    gm_geodesic_span_index(): the shape has more than one connected part
-    (different, disconnected pieces) - mean geodesic distance is not defined across
-    disconnected parts, so the index is not defined for this shape. Unlike
-    gm_span_index()'s own Euclidean distance (always finite regardless of what lies
-    between two points), this has no simple fix - a larger `size` makes an
-    unreachable target MORE likely to be sampled, not less, for a genuinely
-    multi-part shape.
+    gm_geodesic_span_index(): the shape has more than one connected part. Geodesic
+    distance is undefined across disconnected components. Unlike gm_span_index,
+    larger `size` cannot fix this.
 
     [1] NA
 
@@ -406,19 +417,19 @@ scaling <- do.call(rbind, lapply(c(2, 5, 10, 20, 40, 80), function(np) {
              `shapeindices (Monte Carlo)` = round(t_vec[["elapsed"]], 2),
              check.names = FALSE)
 }))
-knitr::kable(format = "html", scaling, caption = "Seconds for all fifteen gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area.")
+knitr::kable(format = "html", scaling, caption = paste0("Seconds for all ", nrow(all_results), " gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area."))
 ```
 
 | patches | gridmorph | shapeindices (Monte Carlo) |
 |--------:|----------:|---------------------------:|
-|       2 |      1.47 |                       1.74 |
-|       5 |      1.50 |                       2.51 |
-|      10 |      1.46 |                       3.31 |
-|      20 |      1.44 |                       3.90 |
-|      40 |      1.39 |                       6.09 |
-|      80 |      1.41 |                       8.44 |
+|       2 |      1.66 |                       1.68 |
+|       5 |      1.81 |                       2.43 |
+|      10 |      1.62 |                       3.24 |
+|      20 |      1.63 |                       3.85 |
+|      40 |      1.65 |                       5.82 |
+|      80 |      1.68 |                       7.92 |
 
-Seconds for all fifteen gridmorph indices vs. all thirteen shapeindices
+Seconds for all 16 gridmorph indices vs. all thirteen shapeindices
 indices, same shapes, increasing patch count at roughly fixed total
 area. {.table .caption-top}
 
@@ -449,9 +460,9 @@ knitr::kable(format = "html", deterministic, caption = "shapeindices' own determ
 
 | patches | n_triangles | seconds |
 |--------:|------------:|--------:|
-|       2 |         264 |    0.80 |
-|      10 |         516 |    1.94 |
-|      40 |        1036 |    4.77 |
+|       2 |         264 |    0.81 |
+|      10 |         516 |    1.93 |
+|      40 |        1036 |    4.40 |
 
 shapeindices' own deterministic (exhaustive) convexity_index() mode,
 same patchy shapes. {.table .caption-top}
