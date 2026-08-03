@@ -1,7 +1,7 @@
 make_test_mask <- function() {
     r <- terra::rast(nrows = 9, ncols = 9, xmin = 0, xmax = 9, ymin = 0, ymax = 9, crs = "local")
     terra::values(r) <- 0
-    r[4:6, 4:6] <- 1   # a solid 3x3 square, room to erode/dilate around it
+    r[4:6, 4:6] <- 1 # a solid 3x3 square, room to erode/dilate around it
     r
 }
 
@@ -16,7 +16,7 @@ test_that("se_box/se_disc/se_diamond produce sane, correctly-sized kernels", {
 
 test_that("an arbitrary user-supplied matrix works directly as a kernel", {
     r <- make_test_mask()
-    custom <- matrix(c(NA, 1, NA, 1, 1, 1, NA, 1, NA), 3, 3)  # a plus-shape, hand-built
+    custom <- matrix(c(NA, 1, NA, 1, 1, 1, NA, 1, NA), 3, 3) # a plus-shape, hand-built
     eroded <- erode(r, kernel = custom)
     expect_true(inherits(eroded, "SpatRaster"))
 })
@@ -75,7 +75,7 @@ test_that("a kernel with fractional or >1 non-NA values errors, not silently cor
 
 test_that("a kernel using 0 instead of NA to mean 'exclude' errors rather than silently zeroing everything", {
     r <- make_test_mask()
-    zero_based <- matrix(c(0, 0, 0, 0, 1, 0, 0, 0, 0), 3, 3)  # meant as "just the centre", wrong convention
+    zero_based <- matrix(c(0, 0, 0, 0, 1, 0, 0, 0, 0), 3, 3) # meant as "just the centre", wrong convention
     expect_error(erode(r, kernel = zero_based), "only.*1.*NA")
 })
 
@@ -172,7 +172,7 @@ test_that("tophat on continuous input with NA outside the shape is NA there, not
     th <- tophat(weight_rast, k)
     outside <- is.na(terra::values(weight_rast))
     expect_true(all(is.na(terra::values(th)[outside])))
-    expect_true(any(!is.na(terra::values(th)[!outside])))  # still real-valued where mask has data
+    expect_true(any(!is.na(terra::values(th)[!outside]))) # still real-valued where mask has data
 })
 
 test_that("bottomhat's NA restriction on continuous input is narrower than tophat's - a plain binary mask is unaffected, and gaps adjacent to the shape stay informative", {
@@ -182,7 +182,7 @@ test_that("bottomhat's NA restriction on continuous input is narrower than topha
     # mask by introducing NA into what used to be a fully-defined 0/1
     # result. The correct condition additionally requires mask itself to
     # be NA (genuinely missing data), not just far from the shape.
-    r <- make_test_mask()  # 9x9, no NA anywhere
+    r <- make_test_mask() # 9x9, no NA anywhere
     k <- se_box(1)
     expect_false(any(is.na(terra::values(bottomhat(r, k)))))
 
@@ -194,7 +194,7 @@ test_that("bottomhat's NA restriction on continuous input is narrower than topha
     landcover[5, 5] <- NA
     bh <- bottomhat(landcover, k)
     expect_false(is.na(bh[5, 5][[1]]))
-    expect_equal(bh[5, 5][[1]], 1)  # closing(landcover)[5,5] (1) - mask01(landcover)[5,5] (0)
+    expect_equal(bh[5, 5][[1]], 1) # closing(landcover)[5,5] (1) - mask01(landcover)[5,5] (0)
 
     # far outside the raster's own data entirely (well beyond the
     # kernel's own reach from any real cell), it IS NA
@@ -244,11 +244,11 @@ test_that("erode on categorical input is a per-cell unanimity check, not a numer
     expect_equal(as.vector(terra::values(eroded)), as.vector(terra::values(manual)))
 
     # a cell straddling the class-1/class-2 boundary loses its label...
-    expect_true(is.na(terra::values(eroded)[2 * 7 - 3]))  # row2, col4 (value 1, neighbors include class 2)
+    expect_true(is.na(terra::values(eroded)[2 * 7 - 3])) # row2, col4 (value 1, neighbors include class 2)
     # ...while a cell deep inside a single class - genuinely interior, not
     # touching the raster's own edge, away from any class boundary or the
     # NA gap - keeps it
-    expect_equal(terra::values(eroded)[3 * 7 - 5], 1)  # row3, col2
+    expect_equal(terra::values(eroded)[3 * 7 - 5], 1) # row3, col2
 })
 
 test_that("erode on categorical input also erodes at the raster's own edge, not just interior boundaries", {
@@ -270,7 +270,7 @@ test_that("erode on binary/continuous input also erodes at the raster's own edge
     terra::values(r) <- 1
     eroded <- erode(r, se_box(1))
     vals <- matrix(as.vector(terra::values(eroded)), 5, 5, byrow = TRUE)
-    expect_equal(sum(vals), 9)  # exactly the interior 3x3 block survives
+    expect_equal(sum(vals), 9) # exactly the interior 3x3 block survives
     expect_true(all(vals[2:4, 2:4] == 1))
     expect_true(all(vals[1, ] == 0) && all(vals[5, ] == 0) && all(vals[, 1] == 0) && all(vals[, 5] == 0))
 })
@@ -278,10 +278,10 @@ test_that("erode on binary/continuous input also erodes at the raster's own edge
 test_that("dilate at the raster's own edge needs no fillvalue fix - 0 is max()'s identity element", {
     r <- terra::rast(nrows = 5, ncols = 5, xmin = 0, xmax = 5, ymin = 0, ymax = 5, crs = "local")
     terra::values(r) <- 0
-    r[1, 1] <- 1  # a single foreground cell at the very corner
+    r[1, 1] <- 1 # a single foreground cell at the very corner
     dilated <- dilate(r, se_box(1))
     vals <- matrix(as.vector(terra::values(dilated)), 5, 5, byrow = TRUE)
-    expect_equal(sum(vals), 4)  # exactly the 2x2 block around the corner grows
+    expect_equal(sum(vals), 4) # exactly the 2x2 block around the corner grows
     expect_true(all(vals[1:2, 1:2] == 1))
 })
 
@@ -322,7 +322,7 @@ test_that("tophat on categorical input flags a genuine thin single-class spike, 
     k <- se_box(1)
 
     th <- tophat(r, k)
-    expect_false(terra::is.factor(th))  # a flag, not a category
+    expect_false(terra::is.factor(th)) # a flag, not a category
     expect_true(all(as.vector(terra::values(th)) %in% c(0, 1)))
     expect_equal(sum(as.vector(terra::values(th))), 1)
     expect_equal(th[4, 4][[1]], 1)

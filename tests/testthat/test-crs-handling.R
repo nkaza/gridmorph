@@ -33,7 +33,7 @@ test_that(".check_planar_crs is silent on a real projected/planar CRS", {
 #' still doesn't mean what it claims to. Both must now hard-error instead.
 test_that("every exported index function hard-errors on a real geographic CRS, not just some", {
     r <- make_test_rast("EPSG:4326")
-    w <- terra::init(r, "x")  # a continuous raster, for the weighted-capable functions
+    w <- terra::init(r, "x") # a continuous raster, for the weighted-capable functions
 
     expect_error(gm_depth_index(r), "geographic")
     expect_error(gm_moment_of_inertia_index(r), "geographic")

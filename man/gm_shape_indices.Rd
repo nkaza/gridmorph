@@ -53,7 +53,7 @@ unrecognised name in \code{which} errors immediately, listing all sixteen
 valid values.}
 
 \item{...}{passed to whichever of the requested index functions accept
-each named argument ( silently ignored for
+each named argument (silently ignored for
 the six classic metrics and \code{"geodesic_chord"}, none of which have a
 weighted form - see each's own file header for why; \code{size}/\code{seed}
 are accepted by all five Monte Carlo indices now, including the two

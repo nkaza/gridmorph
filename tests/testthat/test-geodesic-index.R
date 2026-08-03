@@ -205,7 +205,10 @@ test_that("a connectivity-disqualified shape skips the expensive sampling loop e
     r[30:35, 30:35] <- 1
     called <- 0L
     testthat::local_mocked_bindings(
-        .geodesic_source_means = function(...) { called <<- called + 1L; list(D = NA_real_, K = 0L, any_unreachable = FALSE) },
+        .geodesic_source_means = function(...) {
+            called <<- called + 1L
+            list(D = NA_real_, K = 0L, any_unreachable = FALSE)
+        },
         .package = "gridmorph"
     )
     suppressWarnings(gm_geodesic_span_index(r, size = 10, seed = 1))
@@ -223,7 +226,7 @@ test_that(".geodesic_source_means() matches a hand-computable mean on a straight
     terra::values(r) <- 1
     valid <- gridmorph:::.valid_cells(r)
     uniform_w <- terra::ifel(valid, 1, NA)
-    src_cell <- terra::cellFromXY(valid, cbind(0.5, 0.5))  # leftmost cell centre
+    src_cell <- terra::cellFromXY(valid, cbind(0.5, 0.5)) # leftmost cell centre
 
     res <- gridmorph:::.geodesic_source_means(valid, src_cell, uniform_w)
     expect_equal(res$D, 2.5, tolerance = 1e-8)

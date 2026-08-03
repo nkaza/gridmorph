@@ -28,10 +28,12 @@
 ## than every other index here (all O(size) or cheaper): user's own
 ## explicit call, "all" should mean all sixteen, not thirteen-plus-three-
 ## you-have-to-know-to-ask-for.
-.ALL_GM_INDICES <- c("depth", "moment_of_inertia", "moment_isotropy", "directional_balance",
-                     "convexity", "span", "radial_concentration", "hull_ratio", "polsby_popper",
-                     "width_length_ratio", "reock", "detour", "exchange",
-                     "geodesic_span", "geodesic_chord", "geodesic_core")
+.ALL_GM_INDICES <- c(
+    "depth", "moment_of_inertia", "moment_isotropy", "directional_balance",
+    "convexity", "span", "radial_concentration", "hull_ratio", "polsby_popper",
+    "width_length_ratio", "reock", "detour", "exchange",
+    "geodesic_span", "geodesic_chord", "geodesic_core"
+)
 
 ## the six classic metrics take no weighted/size/seed/n_bins arguments at
 ## all - see classical-metrics.R's own file header for why
@@ -54,15 +56,21 @@
 #' @return character vector, the requested subset in canonical order
 #' @noRd
 .resolve_which <- function(which) {
-    if (identical(which, "all")) return(.ALL_GM_INDICES)
+    if (identical(which, "all")) {
+        return(.ALL_GM_INDICES)
+    }
     if (!is.character(which)) {
-        stop("`which` must be \"all\" or a character vector of index names; got ",
-             class(which)[1], ".")
+        stop(
+            "`which` must be \"all\" or a character vector of index names; got ",
+            class(which)[1], "."
+        )
     }
     unknown <- setdiff(which, .ALL_GM_INDICES)
     if (length(unknown) > 0) {
-        stop("Unknown index name(s) in `which`: ", paste(unknown, collapse = ", "),
-             ". Valid choices: ", paste(.ALL_GM_INDICES, collapse = ", "), ", or \"all\".")
+        stop(
+            "Unknown index name(s) in `which`: ", paste(unknown, collapse = ", "),
+            ". Valid choices: ", paste(.ALL_GM_INDICES, collapse = ", "), ", or \"all\"."
+        )
     }
     .ALL_GM_INDICES[.ALL_GM_INDICES %in% which]
 }
@@ -112,7 +120,7 @@
 #'   unrecognised name in `which` errors immediately, listing all sixteen
 #'   valid values.
 #' @param ... passed to whichever of the requested index functions accept
-#'   each named argument ( silently ignored for
+#'   each named argument (silently ignored for
 #'   the six classic metrics and `"geodesic_chord"`, none of which have a
 #'   weighted form - see each's own file header for why; `size`/`seed`
 #'   are accepted by all five Monte Carlo indices now, including the two

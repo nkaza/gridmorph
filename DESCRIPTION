@@ -1,6 +1,6 @@
 Package: gridmorph
 Title: Raster-Native Shape Indices and Morphological Operators via 'terra'
-Version: 0.3.2
+Version: 0.4.0
 Authors@R:
     person("Nikhil", "Kaza", , "kaza@cs.unc.edu", role = c("aut", "cre"))
 Description: Computes shape/compactness/dispersal indices for a single
@@ -23,8 +23,9 @@ License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 3.5)
+    R (>= 4.1)
 Imports:
+    purrr,
     terra (>= 1.9-11)
 Suggests:
     landscapemetrics,

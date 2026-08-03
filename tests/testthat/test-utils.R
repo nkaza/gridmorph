@@ -33,7 +33,7 @@ test_that(".mass_raster warns on a categorical raster with weighted = TRUE, not 
 
 test_that(".mass_raster does not warn on a plain numeric raster, even with few distinct integer values", {
     rast <- terra::rast(nrows = 1, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 1, crs = "local")
-    terra::values(rast) <- c(1, 3, 0)  # same values as above, but NOT marked categorical via levels<-
+    terra::values(rast) <- c(1, 3, 0) # same values as above, but NOT marked categorical via levels<-
     valid <- .valid_cells(rast)
     expect_no_warning(.mass_raster(rast, valid, weighted = TRUE))
 })
@@ -48,8 +48,8 @@ test_that(".sample_valid_points draws WITH replacement (a genuine i.i.d. require
     # is WITH replacement, not without - the defining i.i.d. requirement
     pts <- .sample_valid_points(valid, w, size = 500)
     expect_equal(nrow(pts), 500)
-    expect_lt(nrow(unique(pts)), 500)  # necessarily some repeats
-    expect_equal(nrow(unique(pts)), 9)  # every valid cell gets drawn at least once
+    expect_lt(nrow(unique(pts)), 500) # necessarily some repeats
+    expect_equal(nrow(unique(pts)), 9) # every valid cell gets drawn at least once
 })
 
 test_that(".sample_valid_points's empirical frequencies match the target weight distribution", {
@@ -59,7 +59,7 @@ test_that(".sample_valid_points's empirical frequencies match the target weight 
     valid <- .valid_cells(r)
     w <- r
     wv <- rep(NA_real_, terra::ncell(r))
-    wv[as.vector(terra::values(valid))] <- c(10, 1, 1, 1, 1, 1, 1, 1, 1)  # one cell 10x the rest
+    wv[as.vector(terra::values(valid))] <- c(10, 1, 1, 1, 1, 1, 1, 1, 1) # one cell 10x the rest
     terra::values(w) <- wv
 
     set.seed(1)
@@ -92,7 +92,7 @@ make_large_gradient_raster <- function(n = 100) {
 }
 
 test_that(".sample_valid_points takes the binned path once n_valid exceeds n_bins, not before", {
-    g <- make_large_gradient_raster()  # 10000 valid cells > default n_bins = 1000
+    g <- make_large_gradient_raster() # 10000 valid cells > default n_bins = 1000
     b <- .bin_index_raster(g$valid, g$w, 1000)
     expect_equal(b$mode, "binned")
     pts <- .sample_valid_points(g$valid, g$w, size = 2000)
@@ -102,7 +102,7 @@ test_that(".sample_valid_points takes the binned path once n_valid exceeds n_bin
 test_that("the binned path's empirical mean matches the density-weighted target, not the plain mean", {
     g <- make_large_gradient_raster()
     wvals <- as.vector(terra::values(g$w))
-    target_mean <- sum(wvals^2) / sum(wvals)  # E[W] under density proportional to W
+    target_mean <- sum(wvals^2) / sum(wvals) # E[W] under density proportional to W
 
     set.seed(1)
     pts <- .sample_valid_points(g$valid, g$w, size = 50000)
@@ -151,7 +151,7 @@ test_that("degenerate (constant-weight) mode routes through method = \"random\",
     # whole two-stage design exists to avoid. This doesn't test memory
     # directly, but confirms the degenerate branch is taken and produces
     # correct output regardless of raster size relative to n_bins.
-    g <- make_large_gradient_raster()  # 10000 cells, > default n_bins
+    g <- make_large_gradient_raster() # 10000 cells, > default n_bins
     w_const <- terra::ifel(g$valid, 1, NA)
     b <- .bin_index_raster(g$valid, w_const, 1000)
     expect_equal(b$mode, "degenerate")
@@ -187,7 +187,7 @@ test_that("consecutive pairs formed from the sample show no spurious within-pair
     r <- terra::rast(nrows = 100, ncols = 100, xmin = 0, xmax = 100, ymin = 0, ymax = 100, crs = "local")
     terra::values(r) <- 1
     valid <- .valid_cells(r)
-    w <- terra::init(r, "x")  # a strong left-to-right gradient
+    w <- terra::init(r, "x") # a strong left-to-right gradient
 
     set.seed(1)
     # n_valid = 10000 here; n_bins = 20 forces heavy binning (coarse bins,

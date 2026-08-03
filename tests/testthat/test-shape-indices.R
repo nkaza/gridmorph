@@ -160,11 +160,11 @@ test_that("every index is translation-invariant: a shape touching the raster's o
     n <- 21
     r_edge <- terra::rast(nrows = n, ncols = 41, xmin = 0, xmax = 41, ymin = 0, ymax = n, crs = "local")
     terra::values(r_edge) <- 0
-    r_edge[1:n, 11:31] <- 1  # flush against the top edge (row 1)
+    r_edge[1:n, 11:31] <- 1 # flush against the top edge (row 1)
 
     r_margin <- terra::rast(nrows = 41, ncols = 41, xmin = 0, xmax = 41, ymin = 0, ymax = 41, crs = "local")
     terra::values(r_margin) <- 0
-    r_margin[11:31, 11:31] <- 1  # same square, centred with a margin on every side
+    r_margin[11:31, 11:31] <- 1 # same square, centred with a margin on every side
 
     # "all" now includes the geodesic pair too, also reached via this same
     # `size` (see R/geodesic-index.R's own file header) - kept small

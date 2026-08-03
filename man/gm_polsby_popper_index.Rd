@@ -23,30 +23,24 @@ missing data) rather than genuinely intended as excluded shape.}
 }
 \description{
 \code{raw / ref_index}, in \verb{(0, 1]}, \code{1} = a circle, where \code{raw} is the
-textbook \code{4*pi*area/perimeter^2} (perimeter via marching squares,
-\code{terra::as.contour()} - see this file's own header for why, verified
-empirically against the naive cell-edge alternative) and \code{ref_index} is
-that SAME formula's own score on an actual rasterized disk at \code{rast}'s
-own cell size and area.
+textbook \code{4*pi*area/perimeter^2} (perimeter via marching squares) and
+\code{ref_index} is that same formula's own score on an actual rasterized
+disk at \code{rast}'s own cell size and area.
 }
 \details{
-WHY NOT JUST \code{raw}: comparing it against the textbook constant \code{1}
-(a claim about a perfect, infinitely-smooth circle) systematically
-understates how compact a rasterized shape is. A rasterized DISK - the
-one shape this score should never meaningfully penalize - scored \code{0.88}
-on \code{raw} alone at a representative resolution, not because the shape is
-imperfect, but because marching-squares perimeter overestimates a
-raster boundary's true length, and squaring it in the denominator
-roughly doubles that percentage error. Dividing by \code{ref_index} instead
-cancels that measurement bias, since both numerator and reference go
-through the identical perimeter-measurement pipeline: the same disk
-scores \code{0.97-1.00} this way, across resolutions. This reference is
-PHASE-AVERAGED (25 sub-cell offsets) rather than a single realization -
-see this file's own header for why marching-squares perimeter needs
-that where the other resolution-matched references in this file don't.
+Comparing \code{raw} against the textbook constant \code{1} instead would
+systematically understate compactness: a rasterized disk scores well
+under \code{1} on \code{raw} alone, since marching-squares perimeter
+overestimates a raster boundary's true length and squaring it in the
+denominator roughly doubles that error. Dividing by \code{ref_index}
+cancels the bias, since both numerator and reference go through the
+identical perimeter-measurement pipeline. This reference is
+phase-averaged (25 sub-cell offsets), not a single realization -
+marching-squares perimeter needs that where the other
+resolution-matched references in this file don't (see file header).
 No \code{analytical_ref} opt-out is provided: the raw closed-form score is
-not a more "correct" number to fall back to, it is measurably the wrong
-one for a rasterized shape at any finite resolution.
+measurably the wrong one for a rasterized shape at any finite
+resolution, not a fallback worth exposing.
 No \code{weighted} argument - see this file's own header for why.
 }
 \examples{

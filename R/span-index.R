@@ -58,18 +58,23 @@
     k <- pmin(pmax(k, 0), 1)
     out <- numeric(length(k))
     near1 <- k > 1 - 1e-9
-    out[near1] <- 1   # E(1) = 1 exactly; AGM below is 0/Inf indeterminate there
+    out[near1] <- 1 # E(1) = 1 exactly; AGM below is 0/Inf indeterminate there
     idx <- which(!near1)
-    if (length(idx) == 0) return(out)
+    if (length(idx) == 0) {
+        return(out)
+    }
 
-    a <- rep(1, length(idx)); b <- sqrt(1 - k[idx]^2); c <- k[idx]
+    a <- rep(1, length(idx))
+    b <- sqrt(1 - k[idx]^2)
+    c <- k[idx]
     sum_term <- 0.5 * c^2
     pow2 <- 0.5
     for (i in seq_len(30)) {
         a_new <- (a + b) / 2
         b_new <- sqrt(a * b)
         c <- (a - b) / 2
-        a <- a_new; b <- b_new
+        a <- a_new
+        b <- b_new
         pow2 <- pow2 * 2
         sum_term <- sum_term + pow2 * c^2
         if (max(c) < 1e-16) break
@@ -95,7 +100,9 @@
 #' @return list(x, w)
 #' @noRd
 .gauss_legendre <- function(m) {
-    if (m == 1) return(list(x = 0, w = 2))
+    if (m == 1) {
+        return(list(x = 0, w = 2))
+    }
     k <- seq_len(m - 1)
     beta <- k / sqrt(4 * k^2 - 1)
     J <- matrix(0, m, m)
@@ -115,10 +122,10 @@
 #' @noRd
 .radial_nodes <- function(r_lo, r_hi, gl) {
     half <- (r_hi - r_lo) / 2
-    mid  <- (r_hi + r_lo) / 2
-    r    <- half * gl$x + mid
+    mid <- (r_hi + r_lo) / 2
+    r <- half * gl$x + mid
     dens <- 2 * r / (r_hi^2 - r_lo^2)
-    p    <- gl$w * half * dens
+    p <- gl$w * half * dens
     list(r = r, p = p / sum(p))
 }
 
@@ -144,16 +151,18 @@
 #' @return D_ref
 #' @noRd
 .annulus_reference_D_raster <- function(cell_area, density_sorted, count = rep(1, length(density_sorted)), gl_order = 8) {
-    S    <- cell_area * cumsum(count)
+    S <- cell_area * cumsum(count)
     r_hi <- sqrt(S / pi)
     r_lo <- c(0, r_hi[-length(r_hi)])
     mass <- density_sorted * count
-    W    <- mass / sum(mass)
+    W <- mass / sum(mass)
 
-    gl    <- .gauss_legendre(gl_order)
-    nodes <- Map(.radial_nodes, r_lo, r_hi, MoreArgs = list(gl = gl))
-    r_all <- unlist(lapply(nodes, `[[`, "r"))
-    p_all <- unlist(Map(function(nd, w_i) nd$p * w_i, nodes, W))
+    gl <- .gauss_legendre(gl_order)
+    nodes <- purrr::map2(r_lo, r_hi, .radial_nodes, gl = gl)
+    r_all <- nodes |>
+        purrr::map("r") |>
+        purrr::list_c()
+    p_all <- purrr::map2(nodes, W, \(nd, w_i) nd$p * w_i) |> purrr::list_c()
 
     sum(outer(p_all, p_all) * outer(r_all, r_all, .mean_chord))
 }
@@ -218,11 +227,9 @@ gm_span_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL, n_bin
         # collapses to one ring covering the whole shape - that IS the
         # unweighted disk case algebraically, so use the closed form
         # directly rather than a single ring's own 8-point self-pairing
-        # quadrature, which (verified) is measurably less accurate than
-        # the exact formula for exactly this degenerate case: an 8-node
-        # rule integrating the WHOLE [0, R] range against itself is far
-        # coarser than either the closed form or a many-ring subdivision
-        # of the same uniform density would be
+        # quadrature: an 8-node rule integrating the whole [0, R] range
+        # against itself is measurably coarser than either the closed
+        # form or a many-ring subdivision of the same uniform density
         .disk_reference_D(area)
     } else {
         .annulus_reference_D_raster(cell_area, bins$density, bins$count)

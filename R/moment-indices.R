@@ -28,9 +28,9 @@
 ## different things with the same rings. ALWAYS the "weighted" formula,
 ## `weighted = FALSE` included (see `.mass_raster()`, R/utils.R): a
 ## constant-1 density collapses this ring construction to `area^2/(2*pi)`
-## EXACTLY (single degenerate ring: S = area, S_prev = 0, so
-## `J_ref = 1*(area^2 - 0)/(2*pi)`) - verified algebraically, not just
-## assumed, so there's no separate closed-form path to maintain.
+## exactly (single degenerate ring: S = area, S_prev = 0, so
+## `J_ref = 1*(area^2 - 0)/(2*pi)`), so there's no separate closed-form
+## path to maintain.
 ##
 ## gm_moment_isotropy_index(): lambda_min/lambda_max of [[Ixx,Ixy],[Ixy,Iyy]] -
 ## no reference shape at all, an elementary PSD-matrix fact (M is an
@@ -137,8 +137,10 @@ gm_moment_of_inertia_index <- function(rast, weighted = TRUE, n_bins = 1000) {
 
     if (n_valid == 0) {
         warning("No valid cells; index is not defined.")
-        return(list(index = NA_real_, J = NA_real_, Ixx = NA_real_, Iyy = NA_real_,
-                    Ixy = NA_real_, J_ref = NA_real_, area = 0, centroid = NULL))
+        return(list(
+            index = NA_real_, J = NA_real_, Ixx = NA_real_, Iyy = NA_real_,
+            Ixy = NA_real_, J_ref = NA_real_, area = 0, centroid = NULL
+        ))
     }
 
     core <- .moment_tensor_raster(valid, w, cell_area)
@@ -146,8 +148,10 @@ gm_moment_of_inertia_index <- function(rast, weighted = TRUE, n_bins = 1000) {
     J_ref <- .J_ref_raster(cell_area, bins$density, bins$count)
 
     index <- if (core$J > 0) J_ref / core$J else NA_real_
-    list(index = index, J = core$J, Ixx = core$Ixx, Iyy = core$Iyy, Ixy = core$Ixy,
-         J_ref = J_ref, area = area, centroid = core$G)
+    list(
+        index = index, J = core$J, Ixx = core$Ixx, Iyy = core$Iyy, Ixy = core$Ixy,
+        J_ref = J_ref, area = area, centroid = core$G
+    )
 }
 
 #' Moment isotropy index for a terra raster
@@ -182,8 +186,10 @@ gm_moment_isotropy_index <- function(rast, weighted = TRUE) {
     lambda_max <- (tr + disc) / 2
     lambda_min <- (tr - disc) / 2
 
-    list(index = if (lambda_max > 0) lambda_min / lambda_max else NA_real_,
-         Ixx = core$Ixx, Iyy = core$Iyy, Ixy = core$Ixy, centroid = core$G)
+    list(
+        index = if (lambda_max > 0) lambda_min / lambda_max else NA_real_,
+        Ixx = core$Ixx, Iyy = core$Iyy, Ixy = core$Ixy, centroid = core$G
+    )
 }
 
 #' Directional balance index for a terra raster

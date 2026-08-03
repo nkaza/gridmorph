@@ -53,13 +53,16 @@
 .geometric_median <- function(p, max_iter = 200, tol = 1e-10) {
     mean_dist <- function(c) mean(sqrt((p[, 1] - c[1])^2 + (p[, 2] - c[2])^2))
 
-    c_t <- colMeans(p)   # start from the centroid
+    c_t <- colMeans(p) # start from the centroid
     obj <- mean_dist(c_t)
     for (i in seq_len(max_iter)) {
         d <- pmax(sqrt((p[, 1] - c_t[1])^2 + (p[, 2] - c_t[2])^2), 1e-12)
         c_t <- colSums(p / d) / sum(1 / d)
         obj_new <- mean_dist(c_t)
-        if (abs(obj - obj_new) < tol * max(1, obj_new)) { obj <- obj_new; break }
+        if (abs(obj - obj_new) < tol * max(1, obj_new)) {
+            obj <- obj_new
+            break
+        }
         obj <- obj_new
     }
     list(center = c_t, D1 = obj)
@@ -110,8 +113,10 @@ gm_radial_concentration_index <- function(rast, weighted = TRUE, size = 3000, se
 
     if (n_valid == 0) {
         warning("No valid cells; index is not defined.")
-        return(list(index = NA_real_, D1 = NA_real_, D1_ref = NA_real_, area = 0,
-                    center = NULL, n_valid_cells = 0L))
+        return(list(
+            index = NA_real_, D1 = NA_real_, D1_ref = NA_real_, area = 0,
+            center = NULL, n_valid_cells = 0L
+        ))
     }
 
     .check_mc_size(size, valid, formula = "point", fn_name = "gm_radial_concentration_index")
@@ -123,6 +128,8 @@ gm_radial_concentration_index <- function(rast, weighted = TRUE, size = 3000, se
     bins <- .adaptive_density_bins(valid, w, n_bins)
     D1_ref <- .annulus_reference_D1_raster(cell_area, bins$density, bins$count)
 
-    list(index = D1_ref / gm$D1, D1 = gm$D1, D1_ref = D1_ref, area = area,
-         center = gm$center, n_valid_cells = as.integer(n_valid))
+    list(
+        index = D1_ref / gm$D1, D1 = gm$D1, D1_ref = D1_ref, area = area,
+        center = gm$center, n_valid_cells = as.integer(n_valid)
+    )
 }

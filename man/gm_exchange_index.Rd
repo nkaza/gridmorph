@@ -32,11 +32,11 @@ intersection. No \code{weighted} argument - see this file's own header for
 why.
 }
 \details{
-KNOWN LIMITATION (ported unchanged from shapeindices): for a multi-part
-shape, the reference circle is centred at the OVERALL centroid, which
-for well-separated parts can sit in the empty space between them - once
-the circle's radius is smaller than the distance to the nearest part,
-the index is exactly 0, not just low.
+KNOWN LIMITATION: for a multi-part shape, the reference circle is
+centred at the OVERALL centroid, which for well-separated parts can
+sit in the empty space between them - once the circle's radius is
+smaller than the distance to the nearest part, the index is exactly 0,
+not just low.
 }
 \examples{
 r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 40, crs = "local")

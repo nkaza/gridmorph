@@ -15,8 +15,10 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
-                       fig.align = "center")
+knitr::opts_chunk$set(
+    echo = TRUE, warning = FALSE, message = FALSE,
+    fig.align = "center"
+)
 ```
 
 
@@ -67,149 +69,154 @@ library(gridmorph)
 library(terra)
 
 make_disk <- function(n = 81, radius = 30) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  cx <- init(r, "x") - n / 2; cy <- init(r, "y") - n / 2
-  ifel(sqrt(cx^2 + cy^2) <= radius, 1, 0)
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    cx <- init(r, "x") - n / 2
+    cy <- init(r, "y") - n / 2
+    ifel(sqrt(cx^2 + cy^2) <= radius, 1, 0)
 }
 
 make_pinwheel <- function(n = 81, blades = 4, r_max = 35) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  cx <- init(r, "x") - n / 2; cy <- init(r, "y") - n / 2
-  theta <- (atan2(cy, cx) + 2 * pi) %% (2 * pi)
-  sector_width <- 2 * pi / blades
-  theta_local <- theta %% sector_width
-  # each blade sweeps from a point (theta_local = 0) out to r_max
-  # (theta_local = sector_width) - `blades` copies, evenly rotated
-  ifel(sqrt(cx^2 + cy^2) <= r_max * (theta_local / sector_width), 1, 0)
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    cx <- init(r, "x") - n / 2
+    cy <- init(r, "y") - n / 2
+    theta <- (atan2(cy, cx) + 2 * pi) %% (2 * pi)
+    sector_width <- 2 * pi / blades
+    theta_local <- theta %% sector_width
+    # each blade sweeps from a point (theta_local = 0) out to r_max
+    # (theta_local = sector_width) - `blades` copies, evenly rotated
+    ifel(sqrt(cx^2 + cy^2) <= r_max * (theta_local / sector_width), 1, 0)
 }
 
 make_dumbbell <- function(n = 81, r_ball = 16, bar_half_width = 4, gap = 50) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  cx <- init(r, "x") - n / 2; cy <- init(r, "y") - n / 2
-  ball1 <- sqrt((cx + gap / 2)^2 + cy^2) <= r_ball
-  ball2 <- sqrt((cx - gap / 2)^2 + cy^2) <= r_ball
-  bar   <- (cx >= -gap / 2) & (cx <= gap / 2) & (abs(cy) <= bar_half_width)
-  ifel(ball1 | ball2 | bar, 1, 0)
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    cx <- init(r, "x") - n / 2
+    cy <- init(r, "y") - n / 2
+    ball1 <- sqrt((cx + gap / 2)^2 + cy^2) <= r_ball
+    ball2 <- sqrt((cx - gap / 2)^2 + cy^2) <= r_ball
+    bar <- (cx >= -gap / 2) & (cx <= gap / 2) & (abs(cy) <= bar_half_width)
+    ifel(ball1 | ball2 | bar, 1, 0)
 }
 
 make_ring <- function(n = 81, r_outer = 32, r_inner = 18) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  cx <- init(r, "x") - n / 2; cy <- init(r, "y") - n / 2
-  rad <- sqrt(cx^2 + cy^2)
-  ifel(rad <= r_outer & rad >= r_inner, 1, 0)
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    cx <- init(r, "x") - n / 2
+    cy <- init(r, "y") - n / 2
+    rad <- sqrt(cx^2 + cy^2)
+    ifel(rad <= r_outer & rad >= r_inner, 1, 0)
 }
 
 make_L <- function(n = 81) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  values(r) <- 0
-  r[10:70, 10:35] <- 1
-  r[45:70, 10:70] <- 1
-  r
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    values(r) <- 0
+    r[10:70, 10:35] <- 1
+    r[45:70, 10:70] <- 1
+    r
 }
 
 make_patchy <- function(n = 81,
-                                 num_patches = 5,
-                                 fill = 0.15,
-                                 buffer = TRUE) {
-    
+                        num_patches = 5,
+                        fill = 0.15,
+                        buffer = TRUE) {
     stopifnot(
         num_patches > 0,
         num_patches < n * n,
         fill > 0,
         fill <= 1
     )
-    
+
     target <- max(num_patches, floor(fill * n * n))
-    
+
     ## raster
     mat <- matrix(0L, n, n)
-    
+
     ## random seeds
     seeds <- sample.int(n * n, num_patches)
     mat[seeds] <- seq_len(num_patches)
-    
+
     ## maximum possible frontier size
     max_frontier <- 2L * target
-    
+
     frontier_cell <- integer(max_frontier)
-    frontier_id   <- integer(max_frontier)
-    
+    frontier_id <- integer(max_frontier)
+
     frontier_cell[seq_len(num_patches)] <- seeds
-    frontier_id[seq_len(num_patches)]   <- seq_len(num_patches)
-    
+    frontier_id[seq_len(num_patches)] <- seq_len(num_patches)
+
     nf <- num_patches
     occupied <- num_patches
-    
+
     ## 4-neighbour growth
     dr <- c(-1L, 1L, 0L, 0L)
     dc <- c(0L, 0L, -1L, 1L)
-    
+
     while (occupied < target && nf > 0L) {
-        
         ## random frontier element
         i <- sample.int(nf, 1L)
-        
+
         cell <- frontier_cell[i]
-        pid  <- frontier_id[i]
-        
+        pid <- frontier_id[i]
+
         ## remove by swap
         frontier_cell[i] <- frontier_cell[nf]
-        frontier_id[i]   <- frontier_id[nf]
+        frontier_id[i] <- frontier_id[nf]
         nf <- nf - 1L
-        
+
         r <- ((cell - 1L) %% n) + 1L
         c <- ((cell - 1L) %/% n) + 1L
-        
+
         ord <- sample.int(4)
-        
+
         for (k in ord) {
-            
             rr <- r + dr[k]
             cc <- c + dc[k]
-            
-            if (rr < 1L || rr > n || cc < 1L || cc > n)
+
+            if (rr < 1L || rr > n || cc < 1L || cc > n) {
                 next
-            
-            if (mat[rr, cc] != 0L)
+            }
+
+            if (mat[rr, cc] != 0L) {
                 next
-            
+            }
+
             if (buffer) {
-                
                 rs <- max(1L, rr - 1L):min(n, rr + 1L)
                 cs <- max(1L, cc - 1L):min(n, cc + 1L)
-                
+
                 nbr <- mat[rs, cs]
-                
-                if (any(nbr > 0L & nbr != pid))
+
+                if (any(nbr > 0L & nbr != pid)) {
                     next
+                }
             }
-            
+
             ## occupy
             mat[rr, cc] <- pid
             occupied <- occupied + 1L
-            
+
             ## current cell remains active
             nf <- nf + 1L
             frontier_cell[nf] <- cell
-            frontier_id[nf]   <- pid
-            
+            frontier_id[nf] <- pid
+
             ## new cell becomes active
             nf <- nf + 1L
             frontier_cell[nf] <- (cc - 1L) * n + rr
-            frontier_id[nf]   <- pid
-            
+            frontier_id[nf] <- pid
+
             break
         }
     }
-    
+
     mat[mat == 0L] <- NA_integer_
-    mat[mat>0] <- 1 # Remove this if you want to preserve the patch id.
-    
-    rast(mat, crs="local")
+    mat[mat > 0] <- 1 # Remove this if you want to preserve the patch id.
+
+    rast(mat, crs = "local")
 }
 
-shapes <- list(disk = make_disk(), pinwheel = make_pinwheel(), dumbbell = make_dumbbell(),
-               ring = make_ring(), L = make_L(), patchy = make_patchy())
+shapes <- list(
+    disk = make_disk(), pinwheel = make_pinwheel(), dumbbell = make_dumbbell(),
+    ring = make_ring(), L = make_L(), patchy = make_patchy()
+)
 
 shapes_stack <- rast(shapes)
 names(shapes_stack) <- names(shapes)
@@ -283,7 +290,7 @@ piece" from "several disjoint piece, unless we explicitly determine the connecti
 
 ```{r patchy-patches}
 p <- terra::patches(shapes$patchy, directions = 8, zeroAsNA = TRUE)
-terra::global(p, "max", na.rm = TRUE)[[1]]  # number of disjoint pieces
+terra::global(p, "max", na.rm = TRUE)[[1]] # number of disjoint pieces
 ```
 
 Due to this representational convenience, many of the indices automatically deal with multiple parts and holes treating them equivalently (exterior is always background). However, this idea does NOT hold for `geodesic_span` and `geodesic_chord`:
@@ -314,7 +321,7 @@ empirical one.
 
 ```{r cost-check, include = FALSE}
 eval_shapeindices <- requireNamespace("shapeindices", quietly = TRUE) &&
-  requireNamespace("sf", quietly = TRUE)
+    requireNamespace("sf", quietly = TRUE)
 ```
 
 
@@ -325,13 +332,15 @@ library(sf)
 raster_to_multipolygon <- function(r) sf::st_as_sf(terra::as.polygons(r, dissolve = TRUE))
 
 scaling <- do.call(rbind, lapply(c(2, 5, 10, 20, 40, 80), function(np) {
-  r <- make_patchy(n = 121, num_patches = np, fill = 0.15, buffer = TRUE)
-  poly <- raster_to_multipolygon(r)
-  t_gm  <- system.time(gm_shape_indices(r, size = 1500, seed = 1))
-  t_vec <- system.time(shape_indices(poly, deterministic = FALSE, size = 1500, seed = 1))
-  data.frame(patches = np, gridmorph = round(t_gm[["elapsed"]], 2),
-             `shapeindices (Monte Carlo)` = round(t_vec[["elapsed"]], 2),
-             check.names = FALSE)
+    r <- make_patchy(n = 121, num_patches = np, fill = 0.15, buffer = TRUE)
+    poly <- raster_to_multipolygon(r)
+    t_gm <- system.time(gm_shape_indices(r, size = 1500, seed = 1))
+    t_vec <- system.time(shape_indices(poly, deterministic = FALSE, size = 1500, seed = 1))
+    data.frame(
+        patches = np, gridmorph = round(t_gm[["elapsed"]], 2),
+        `shapeindices (Monte Carlo)` = round(t_vec[["elapsed"]], 2),
+        check.names = FALSE
+    )
 }))
 knitr::kable(format = "html", scaling, caption = paste0("Seconds for all ", nrow(all_results), " gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area."))
 ```
@@ -351,11 +360,11 @@ doesn't share.
 
 ```{r cost-deterministic, eval = eval_shapeindices}
 deterministic <- do.call(rbind, lapply(c(2, 10, 40), function(np) {
-  r <- make_patchy(n = 121, num_patches = np, fill = 0.15, buffer = TRUE)
-  poly <- raster_to_multipolygon(r)
-  n_tri <- nrow(cdt_triangles(poly))
-  t <- system.time(shape_indices(poly, which = "convexity", deterministic = TRUE))
-  data.frame(patches = np, n_triangles = n_tri, seconds = round(t[["elapsed"]], 2))
+    r <- make_patchy(n = 121, num_patches = np, fill = 0.15, buffer = TRUE)
+    poly <- raster_to_multipolygon(r)
+    n_tri <- nrow(cdt_triangles(poly))
+    t <- system.time(shape_indices(poly, which = "convexity", deterministic = TRUE))
+    data.frame(patches = np, n_triangles = n_tri, seconds = round(t[["elapsed"]], 2))
 }))
 knitr::kable(format = "html", deterministic, caption = "shapeindices' own deterministic (exhaustive) convexity_index() mode, same patchy shapes.")
 ```
@@ -384,15 +393,17 @@ For indices that admit weights, the weights are the values of the raster. For th
 A plain binary mask (every inside cell equal to `1`) gives the identical answer either way, since there's no variation in mass to matter. A genuinely continuous raster is where the difference shows up, e.g.
 
 ```{r weighted-gradient, fig.width = 5, fig.height = 4}
-gradient <- init(shapes$dumbbell, "x") + 41  # 0 (left) to ~120 (right)
+gradient <- init(shapes$dumbbell, "x") + 41 # 0 (left) to ~120 (right)
 weight_rast <- ifel(shapes$dumbbell == 1, gradient, NA)
-plot(weight_rast, col = hcl.colors(50, "viridis"), axes = FALSE,
-     main = "dumbbell, weighted by an x-gradient")
+plot(weight_rast,
+    col = hcl.colors(50, "viridis"), axes = FALSE,
+    main = "dumbbell, weighted by an x-gradient"
+)
 ```
 
 ```{r weighted-compare}
-plain    <- gm_moment_of_inertia_index(shapes$dumbbell)$index
-ignored  <- gm_moment_of_inertia_index(weight_rast, weighted = FALSE)$index
+plain <- gm_moment_of_inertia_index(shapes$dumbbell)$index
+ignored <- gm_moment_of_inertia_index(weight_rast, weighted = FALSE)$index
 weighted <- gm_moment_of_inertia_index(weight_rast, weighted = TRUE)$index
 data.frame(plain, ignored, weighted)
 ```
@@ -452,9 +463,9 @@ configurable structuring elements. A `kernel` argument takes any matrix
 (`1` = included, `NA` = excluded), or one of three named shortcuts:
 
 ```{r kernels}
-se_box(2)      # a 5x5 square
-se_disc(2)     # a Euclidean disc of radius 2
-se_diamond(2)  # a Manhattan (L1) diamond of radius 2
+se_box(2) # a 5x5 square
+se_disc(2) # a Euclidean disc of radius 2
+se_diamond(2) # a Manhattan (L1) diamond of radius 2
 ```
 
 `opening()` (erode then dilate) removes small bright features narrower
@@ -463,8 +474,10 @@ tapering blade tips:
 
 ```{r morphology-demo, fig.width = 7, fig.height = 4}
 pinwheel_opened <- opening(shapes$pinwheel, se_disc(3))
-plot(c(shapes$pinwheel, pinwheel_opened), col = c("white", "steelblue"),
-     legend = FALSE, axes = FALSE, main = c("pinwheel", "opening(pinwheel, se_disc(3))"))
+plot(c(shapes$pinwheel, pinwheel_opened),
+    col = c("white", "steelblue"),
+    legend = FALSE, axes = FALSE, main = c("pinwheel", "opening(pinwheel, se_disc(3))")
+)
 ```
 
 ```{r morphology-index-effect}

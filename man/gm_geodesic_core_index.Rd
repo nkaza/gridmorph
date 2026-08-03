@@ -41,13 +41,13 @@ Here the kernel isn't fixed: weighted geodesic depth is computed under
 a cost field of \code{1/density}, so density's own arrangement changes what
 "depth" even means at every point, not just which points count more -
 rearrangement inequality doesn't cover that self-referential case, and
-no closed-form proof of optimality is claimed. What's been checked
-directly: on a disk, concentric-rings-densest-at-centre beat both its
-own exact inversion (densest at the rim) and all 30 of 30 random full
-permutations of the same density histogram on mean geodesic depth -
-a real, if not exhaustive, empirical margin (only radially-symmetric
-and fully-random alternatives were tried; off-centre or other
-structured arrangements weren't ruled out). Treat \code{Wmax}/\code{index} as a
-well-motivated, well-tested comparison, not a provably tight bound the
-way \code{gm_moment_of_inertia_index()}'s \verb{(0, 1]} is.
+no closed-form proof of optimality is claimed. On a disk,
+concentric-rings-densest-at-centre beats both its own exact inversion
+(densest at the rim) and random full permutations of the same density
+histogram on mean geodesic depth - a real, if not exhaustive, margin
+(radially-symmetric and fully-random alternatives were compared;
+off-centre or other structured arrangements weren't ruled out). Treat
+\code{Wmax}/\code{index} as a well-motivated, well-tested comparison, not a
+provably tight bound the way \code{gm_moment_of_inertia_index()}'s \verb{(0, 1]}
+is.
 }

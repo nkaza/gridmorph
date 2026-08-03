@@ -25,8 +25,8 @@ directly.
 }
 \description{
 \code{raw / ref_index}, in \verb{(0, 1]}, \code{1} = a circle, where \code{raw} is the
-ratio of the equal-area circle's ANALYTICAL perimeter to the perimeter
-of the shape's own convex hull, and \code{ref_index} is that SAME formula's
+ratio of the equal-area circle's analytical perimeter to the perimeter
+of the shape's own convex hull, and \code{ref_index} is that same formula's
 own score on an actual rasterized disk at \code{rast}'s own cell size and
 area. Angel, Parent & Civco (2010) introduce this to measure how hard a
 shape is to circumnavigate as an obstacle. The hull's own perimeter
@@ -36,20 +36,16 @@ output is already a proper straight-edged polygon, not a raster-traced
 boundary.
 }
 \details{
-WHY NOT JUST \code{raw}: under centre-based rasterization, a boundary cell's
-own far CORNER can sit outside the shape's true continuous boundary by
-up to half a cell's diagonal, so the hull built from those corners has
-vertices that genuinely protrude past the true circle - its perimeter
-comes out LARGER than the analytical circle's own, even for an actual
-disk. That scored \code{raw = 0.982} at a representative resolution.
-Dividing by \code{ref_index} instead cancels it, since both numerator and
-reference go through the identical hull-perimeter pipeline: the same
-disk scores \code{0.997-1.000} this way, across resolutions (verified: low
-phase sensitivity here, unlike \code{gm_polsby_popper_index()}'s own
-marching-squares perimeter - see this file's own header). No
-\code{analytical_ref} opt-out is provided: the raw ratio is not a more
-"correct" number to fall back to, it is measurably the wrong one for a
-rasterized shape at any finite resolution.
+Under centre-based rasterization, a boundary cell's own far corner can
+sit outside the shape's true continuous boundary by up to half a
+cell's diagonal, so the hull built from those corners has vertices
+that genuinely protrude past the true circle - its perimeter comes out
+larger than the analytical circle's own, even for an actual disk.
+Dividing by \code{ref_index} cancels that bias, since both numerator and
+reference go through the identical hull-perimeter pipeline. No
+\code{analytical_ref} opt-out is provided: the raw ratio is measurably the
+wrong number for a rasterized shape at any finite resolution, not a
+fallback worth exposing.
 No \code{weighted} argument - see this file's own header for why.
 }
 \examples{

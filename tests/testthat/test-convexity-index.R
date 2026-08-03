@@ -26,15 +26,15 @@ test_that("two disjoint blobs score much lower than one solid square", {
 test_that("a hole through the middle lowers convexity relative to no hole", {
     r <- make_square_mask()
     r_hole <- r
-    r_hole[16:26, 16:26] <- NA  # hole
+    r_hole[16:26, 16:26] <- NA # hole
     with_hole <- gm_convexity_index(r_hole, size = 3000, seed = 1)
     no_hole <- gm_convexity_index(r, size = 3000, seed = 1)
     expect_lt(with_hole$index, no_hole$index)
 })
 
 test_that("reproducible with the same seed, different across seeds", {
-    r <- make_square_mask(n = 61, inset = 5)  # a bit irregular-shaped to give seed-dependent variance
-    r[5:15, 45:55] <- 0  # notch a corner to introduce concavity
+    r <- make_square_mask(n = 61, inset = 5) # a bit irregular-shaped to give seed-dependent variance
+    r[5:15, 45:55] <- 0 # notch a corner to introduce concavity
     a <- gm_convexity_index(r, size = 500, seed = 42)$index
     b <- gm_convexity_index(r, size = 500, seed = 42)$index
     c <- gm_convexity_index(r, size = 500, seed = 43)$index

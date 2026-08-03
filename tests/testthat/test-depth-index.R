@@ -16,7 +16,7 @@ test_that("gm_depth_index is positive, finite, and roughly in (0, 1] for a simpl
     res <- gm_depth_index(r)
     expect_true(is.finite(res$index))
     expect_gt(res$index, 0)
-    expect_lt(res$index, 1.05)  # any overshoot above 1 is a residual discretization artifact, not clamped
+    expect_lt(res$index, 1.05) # any overshoot above 1 is a residual discretization artifact, not clamped
     expect_gt(res$mean_depth, 0)
     expect_equal(res$n_valid_cells, sum(as.vector(terra::values(r)), na.rm = TRUE))
 })
@@ -26,7 +26,8 @@ test_that("gm_depth_index scores a rasterized disk close to 1, not just below so
     # own header): comparing a biased mean_depth against an unbiased closed-form
     # reference used to put a disk at 1.024 at this resolution; a reference built
     # from the same biased .depth_field() pipeline should cancel almost all of it
-    n <- 81; radius <- 30
+    n <- 81
+    radius <- 30
     r <- terra::rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
     xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
     d <- sqrt((xy[, 1] - n / 2)^2 + (xy[, 2] - n / 2)^2)
@@ -38,8 +39,8 @@ test_that("gm_depth_index scores a rasterized disk close to 1, not just below so
 
 test_that("weighted = FALSE ignores a continuous raster's own magnitude, reproducing the plain binary-mask index", {
     r <- make_square_mask()
-    w <- make_gradient_rast(r)  # continuous, genuinely non-uniform inside the square
-    plain <- gm_depth_index(r)  # r itself is already 0/1 - weighted vs not makes no difference here
+    w <- make_gradient_rast(r) # continuous, genuinely non-uniform inside the square
+    plain <- gm_depth_index(r) # r itself is already 0/1 - weighted vs not makes no difference here
     ignored <- gm_depth_index(w, weighted = FALSE)
     weighted <- gm_depth_index(w, weighted = TRUE)
 
@@ -54,7 +55,7 @@ test_that("a hole punched into the shape (NA in the interior) reduces n_valid_ce
     n_before <- gm_depth_index(r)$n_valid_cells
 
     r_hole <- r
-    r_hole[10:12, 10:12] <- NA  # punch a hole inside the shape
+    r_hole[10:12, 10:12] <- NA # punch a hole inside the shape
     res_hole <- gm_depth_index(r_hole)
     expect_lt(res_hole$n_valid_cells, n_before)
 })
@@ -80,7 +81,7 @@ test_that("n_bins >= n_valid_cells (the exact path) is unaffected by n_bins itse
     r <- make_square_mask()
     w <- make_gradient_rast(r)
     ref <- gm_depth_index(w, n_bins = 100000)
-    same <- gm_depth_index(w, n_bins = 5000)  # both above n_valid (121 cells)
+    same <- gm_depth_index(w, n_bins = 5000) # both above n_valid (121 cells)
     expect_equal(same$ref_depth, ref$ref_depth, tolerance = 1e-12)
     expect_equal(same$index, ref$index, tolerance = 1e-12)
 })
@@ -89,7 +90,7 @@ test_that("forcing the binned path (n_bins < n_valid_cells) stays close to the e
     r <- make_square_mask()
     w <- make_gradient_rast(r)
     exact <- gm_depth_index(w, n_bins = 100000)
-    binned <- gm_depth_index(w, n_bins = 10)  # well below 121 valid cells - forces binning
+    binned <- gm_depth_index(w, n_bins = 10) # well below 121 valid cells - forces binning
     expect_true(is.finite(binned$index))
     expect_equal(binned$ref_depth, exact$ref_depth, tolerance = 0.05)
 })
@@ -113,17 +114,17 @@ test_that("a shape touching the raster's own edge gives the identical mean_depth
     n <- 21
     r_edge <- terra::rast(nrows = n, ncols = 41, xmin = 0, xmax = 41, ymin = 0, ymax = n, crs = "local")
     terra::values(r_edge) <- 0
-    r_edge[1:n, 11:31] <- 1  # flush against the top edge (row 1)
+    r_edge[1:n, 11:31] <- 1 # flush against the top edge (row 1)
 
     r_margin <- terra::rast(nrows = 41, ncols = 41, xmin = 0, xmax = 41, ymin = 0, ymax = 41, crs = "local")
     terra::values(r_margin) <- 0
-    r_margin[11:31, 11:31] <- 1  # same square, centred with a margin on every side
+    r_margin[11:31, 11:31] <- 1 # same square, centred with a margin on every side
 
     res_edge <- gm_depth_index(r_edge)
     res_margin <- gm_depth_index(r_margin)
     expect_equal(res_edge$mean_depth, res_margin$mean_depth, tolerance = 1e-10)
     expect_equal(res_edge$index, res_margin$index, tolerance = 1e-10)
-    expect_lt(res_edge$index, 1.2)  # small overshoot above 1 is an expected discretization residual, not clamped
+    expect_lt(res_edge$index, 1.2) # small overshoot above 1 is an expected discretization residual, not clamped
 })
 
 test_that("a shape filling its entire raster (no invalid cell anywhere) does not return NaN", {

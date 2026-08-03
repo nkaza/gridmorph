@@ -13,9 +13,8 @@
 ## mesh is tens to a few hundred triangles. The raster analogue of
 ## "triangle" is "valid cell" - even a modest 1000-cell raster is ~500K
 ## pairs, and a 100K-cell raster (unremarkable for a real raster) is ~5e9 -
-## exhaustive all-cell-pairs is never practical at realistic raster sizes
-## (see the package's own build plan for the full reasoning). Monte Carlo
-## is the only mode here, not a fallback.
+## exhaustive all-cell-pairs is never practical at realistic raster sizes.
+## Monte Carlo is the only mode here, not a fallback.
 ##
 ## LINE-OUTSIDE FRACTION: rather than a vector line-clipping computation
 ## (GEOS calls, boundary-edge intersection), each sampled line is
@@ -66,7 +65,7 @@ gm_convexity_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL) 
         return(list(index = NA_real_, n_lines = 0L, area = 0, n_valid_cells = 0L))
     }
     if (n_valid == 1) {
-        return(list(index = 1, n_lines = 0L, area = area, n_valid_cells = 1L))  # vacuously convex
+        return(list(index = 1, n_lines = 0L, area = area, n_valid_cells = 1L)) # vacuously convex
     }
 
     .check_mc_size(size, valid, formula = "line", fn_name = "gm_convexity_index")

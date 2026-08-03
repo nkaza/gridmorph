@@ -5,73 +5,62 @@
 ## structuring elements at all, and `gm_depth_index()` (elsewhere in this
 ## package) is built on the same "distance field over a mask" idea.
 ##
-## BUILT ON terra::focal(), NOT mmand - a real, verified architecture
-## decision, not the original one. mmand::erode()/dilate() are faster
-## per-call at sizes that already fit in memory (verified: ~25% faster for
-## a box kernel, ~3x faster for a disc kernel, both on a 1M-cell raster),
-## but mmand operates on an in-memory array via as.matrix(), full stop -
-## no way to run it on a raster too large to fit in memory. terra::focal()
-## is chunk-aware on disk-backed SpatRasters the same way
-## terra::distance()/patches() already are, which matters more than the
-## per-call speed difference for a package meant to handle rasters that
-## may not fit in memory. Verified terra::focal(fun=min/max) reproduces
-## mmand's own erode()/dilate() output exactly (identical() check, both
-## box and disc kernels) before making this switch, not just assumed.
+## BUILT ON terra::focal(), NOT mmand: mmand::erode()/dilate() are faster
+## per-call at sizes that already fit in memory, but mmand operates on an
+## in-memory array via as.matrix(), full stop - no way to run it on a
+## raster too large to fit in memory. terra::focal() is chunk-aware on
+## disk-backed SpatRasters the same way terra::distance()/patches()
+## already are, which matters more than per-call speed for a package
+## meant to handle rasters that may not fit in memory.
+## terra::focal(fun = min/max) reproduces mmand's own erode()/dilate()
+## output exactly, both box and disc kernels.
 ##
 ## STRUCTURING ELEMENTS: the `kernel` argument to every function here is a
 ## plain matrix - any matrix the caller builds, or one of the named
 ## shortcuts below (`se_box()`, `se_disc()`, `se_diamond()`). This matches
-## terra::focal()'s own `w` argument directly (no conversion layer needed):
-## a `1` includes a cell in the structuring element's footprint; `NA`
-## excludes it (verified: focal(fun=min, na.rm=TRUE) with an NA-masked
-## weight matrix correctly reproduces mmand's own non-rectangular kernel
-## behaviour, e.g. a disc, not just a box) - this holds regardless of
-## which `fun` is used (min/max/modal), verified directly for all three.
+## terra::focal()'s own `w` argument directly (no conversion layer
+## needed): a `1` includes a cell in the structuring element's footprint;
+## `NA` excludes it - this holds regardless of which `fun` is used
+## (min/max/modal).
 ##
 ## KERNEL VALIDATION: every function here rejects a kernel whose non-NA
 ## values aren't all exactly `1` - not a style preference, a real
-## correctness gap closed after verifying it directly. `terra::focal()`
-## treats a non-0/1/NA `w` matrix as MULTIPLICATIVE weights, not a
-## boolean include/exclude mask: a kernel entry of `0.5` made `erode()`
-## return `0.5` at a cell that should have stayed `1`; a kernel entry of
-## `2` made `dilate()` return `2`; and using `0` (instead of `NA`) to mean
-## "exclude this position" made `erode()` return an all-zero raster with
-## NO error, because `0 * anything = 0` always wins the `min`.
-## `.check_kernel()` catches all of these up front with a clear error
-## instead of a silently corrupted result.
+## correctness gap. `terra::focal()` treats a non-0/1/NA `w` matrix as
+## MULTIPLICATIVE weights, not a boolean include/exclude mask: a kernel
+## entry of `0.5` made `erode()` return `0.5` at a cell that should have
+## stayed `1`; a kernel entry of `2` made `dilate()` return `2`; and using
+## `0` (instead of `NA`) to mean "exclude this position" made `erode()`
+## return an all-zero raster with NO error, because `0 * anything = 0`
+## always wins the `min`. `.check_kernel()` catches all of these up front
+## with a clear error instead of a silently corrupted result.
 ##
-## RASTER-EDGE PADDING - two separate, verified terra quirks, not the same
-## issue, both concerning what happens where `kernel`'s footprint extends
-## past the raster's own true extent:
+## RASTER-EDGE PADDING - two separate terra quirks, both concerning what
+## happens where `kernel`'s footprint extends past the raster's own true
+## extent:
 ##
-## 1. `terra::focal()` always pads beyond the raster's edge (there is no
-##    way to turn padding off, only to choose its value via `fillvalue =`
-##    or use `expand = TRUE` to replicate the nearest real cell instead -
-##    see rspatial/terra#243, a real upstream issue about exactly this,
-##    where the default combination of NA padding + na.rm = TRUE silently
-##    produced wrong Sobel-filter output at raster edges for the same
-##    underlying reason). For MIN (erosion), that default combination is a
-##    real bug here too: na.rm = TRUE DROPS the padded (NA) neighbours
-##    from the calculation instead of counting them as background, so a
-##    shape reaching the raster's own edge failed to erode there at all -
-##    verified directly (a 5x5 all-foreground raster eroded by a 3x3 box
-##    came back completely unchanged; the correct answer shrinks it to the
-##    interior 3x3 block). Fixed in `.erode_core()` with `fillvalue = 0`,
-##    consistent with `.mask01()`'s own "NA/edge = background = 0"
-##    convention for interior holes. For MAX (dilation), the SAME default
-##    combination is NOT a bug - `0` is `max()`'s identity element, so
-##    dropping the padding or including it as `0` give an identical
-##    result - verified directly, not just assumed symmetric with erode.
+## 1. `terra::focal()` always pads beyond the raster's edge (only its
+##    fill value is configurable, via `fillvalue =`, or `expand = TRUE`
+##    to replicate the nearest real cell instead - see rspatial/terra#243
+##    for an upstream issue about exactly this). For MIN (erosion), the
+##    default NA-padding + na.rm = TRUE combination is a real bug here:
+##    na.rm = TRUE drops the padded (NA) neighbours from the calculation
+##    instead of counting them as background, so a shape reaching the
+##    raster's own edge failed to erode there at all. Fixed in
+##    `.erode_core()` with `fillvalue = 0`, consistent with `.mask01()`'s
+##    own "NA/edge = background = 0" convention for interior holes. For
+##    MAX (dilation), the same default combination is NOT a bug - `0` is
+##    `max()`'s identity element, so dropping the padding or including it
+##    as `0` give an identical result.
 ##
 ## 2. `terra::ifel(cond, yes, no)`, before terra 1.9-11, leaked a raster
 ##    branch's own value at an NA cell in `cond` instead of giving `NA`,
 ##    whenever `yes` or `no` was itself a SpatRaster rather than a plain
-##    scalar (rspatial/terra#2058; fixed upstream, see terra's own
-##    NEWS.md). DESCRIPTION requires `terra (>= 1.9-11)` for exactly this
-##    reason. `.erode_core_categorical()`'s condition is still built from
-##    `is.na()` rather than `==` as cheap defense-in-depth regardless: `is.na(lo)
-##    | is.na(hi) | (lo != hi)` can never itself be `NA` by construction,
-##    so there's no NA condition cell left for `ifel()` to mishandle.
+##    scalar (rspatial/terra#2058; fixed upstream). DESCRIPTION requires
+##    `terra (>= 1.9-11)` for exactly this reason. `.erode_core_categorical()`'s
+##    condition is still built from `is.na()` rather than `==` as cheap
+##    defense-in-depth regardless: `is.na(lo) | is.na(hi) | (lo != hi)`
+##    can never itself be `NA` by construction, so there's no NA condition
+##    cell left for `ifel()` to mishandle.
 ##
 ## INPUT VALUE TYPE - three genuinely different cases, dispatched on
 ## `terra::is.factor(mask)` in `.erode_core()`/`.dilate_core()` (so
@@ -120,14 +109,14 @@
 ##      to fall back on, so the NA has to propagate through the
 ##      min/max comparison directly instead. `terra::focal()`'s numeric
 ##      min/max strip the `is.factor()`/`levels()` attribute even when
-##      given factor input (verified directly) - `levels(out) <- levels(mask)`
-##      restores it explicitly afterward.
+##      given factor input - `levels(out) <- levels(mask)` restores it
+##      explicitly afterward.
 ##
 ##    - `dilate()`: standard label-image dilation - grow existing labels
 ##      into `NA` cells only, via a majority/mode vote among each `NA`
 ##      cell's real-valued neighbours (`terra::focal(fun = "modal")`,
-##      confirmed to exist and work directly, tie-breaking however
-##      terra's own implementation does, not reimplemented here). Cells
+##      tie-breaking however terra's own implementation does, not
+##      reimplemented here). Cells
 ##      that already carry a real label are left untouched - `ifel(!is.na(mask),
 ##      mask, modal_fill)` - this is the genuinely load-bearing design
 ##      point: unlike binary/continuous dilation (where `max()` naturally
@@ -189,8 +178,10 @@ se_box <- function(radius) {
 se_disc <- function(radius) {
     radius <- as.integer(radius)
     coords <- seq(-radius, radius)
-    incl <- outer(coords, coords, function(dx, dy) dx^2 + dy^2 <= radius^2 + 1e-9)
-    k <- matrix(as.numeric(incl), nrow = length(coords))
+    k <- coords |>
+        outer(coords, \(dx, dy) dx^2 + dy^2 <= radius^2 + 1e-9) |>
+        as.numeric() |>
+        matrix(nrow = length(coords))
     k[k == 0] <- NA
     k
 }
@@ -206,8 +197,10 @@ se_disc <- function(radius) {
 se_diamond <- function(radius) {
     radius <- as.integer(radius)
     coords <- seq(-radius, radius)
-    incl <- outer(coords, coords, function(dx, dy) abs(dx) + abs(dy) <= radius)
-    k <- matrix(as.numeric(incl), nrow = length(coords))
+    k <- coords |>
+        outer(coords, \(dx, dy) abs(dx) + abs(dy) <= radius) |>
+        as.numeric() |>
+        matrix(nrow = length(coords))
     k[k == 0] <- NA
     k
 }
@@ -216,8 +209,8 @@ se_diamond <- function(radius) {
 .mask01 <- function(mask) terra::ifel(is.na(mask), 0, mask)
 
 #' Reject a kernel `terra::focal()` would silently mishandle - see this
-#' file's own header for the concrete, verified failure modes (fractional
-#' values, values > 1, `0` used instead of `NA`) this closes off. Every
+#' file's own header for the concrete failure modes (fractional values,
+#' values > 1, `0` used instead of `NA`) this closes off. Every
 #' non-`NA` entry must be exactly `1`, and at least one entry must be
 #' non-`NA` (an all-`NA` kernel has nothing for `focal()` to compute over).
 #' @param kernel a matrix
@@ -225,15 +218,19 @@ se_diamond <- function(radius) {
 .check_kernel <- function(kernel) {
     vals <- kernel[!is.na(kernel)]
     if (length(vals) == 0 || sum(kernel, na.rm = TRUE) < 1) {
-        stop("`kernel` must have at least one included (`1`) cell - an all-`NA` kernel has nothing ",
-             "for the morphological operator to compute over.")
+        stop(
+            "`kernel` must have at least one included (`1`) cell - an all-`NA` kernel has nothing ",
+            "for the morphological operator to compute over."
+        )
     }
     if (!all(vals == 1)) {
-        stop("`kernel` must contain only `1` (include) and `NA` (exclude) values. terra::focal() treats ",
-             "any other value as a MULTIPLICATIVE weight, not a boolean include/exclude flag - this ",
-             "silently corrupts erode()/dilate()'s output (fractional values, values > 1, or an all-zero ",
-             "result if `0` was used in place of `NA`) rather than erroring on its own. Build a custom ",
-             "kernel with only `1`/`NA` entries, or use se_box()/se_disc()/se_diamond().")
+        stop(
+            "`kernel` must contain only `1` (include) and `NA` (exclude) values. terra::focal() treats ",
+            "any other value as a MULTIPLICATIVE weight, not a boolean include/exclude flag - this ",
+            "silently corrupts erode()/dilate()'s output (fractional values, values > 1, or an all-zero ",
+            "result if `0` was used in place of `NA`) rather than erroring on its own. Build a custom ",
+            "kernel with only `1`/`NA` entries, or use se_box()/se_disc()/se_diamond()."
+        )
     }
 }
 
@@ -275,7 +272,9 @@ se_diamond <- function(radius) {
 
 #' @noRd
 .erode_core <- function(mask, kernel) {
-    if (terra::is.factor(mask)) return(.erode_core_categorical(mask, kernel))
+    if (terra::is.factor(mask)) {
+        return(.erode_core_categorical(mask, kernel))
+    }
     # fillvalue = 0, not focal()'s own NA default - see this file's own
     # header (rspatial/terra#243) for why; dilate() needs no equivalent fix
     terra::focal(.mask01(mask), w = kernel, fun = min, na.rm = TRUE, fillvalue = 0)
@@ -283,7 +282,9 @@ se_diamond <- function(radius) {
 
 #' @noRd
 .dilate_core <- function(mask, kernel) {
-    if (terra::is.factor(mask)) return(.dilate_core_categorical(mask, kernel))
+    if (terra::is.factor(mask)) {
+        return(.dilate_core_categorical(mask, kernel))
+    }
     terra::focal(.mask01(mask), w = kernel, fun = max, na.rm = TRUE)
 }
 
@@ -402,7 +403,9 @@ tophat <- function(mask, kernel = se_box(1)) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
     .check_kernel(kernel)
     o <- .dilate_core(.erode_core(mask, kernel), kernel)
-    if (terra::is.factor(mask)) return(terra::ifel(!is.na(mask) & is.na(o), 1, 0))
+    if (terra::is.factor(mask)) {
+        return(terra::ifel(!is.na(mask) & is.na(o), 1, 0))
+    }
     terra::ifel(is.na(mask), NA, .mask01(mask) - o)
 }
 
@@ -441,7 +444,9 @@ bottomhat <- function(mask, kernel = se_box(1)) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
     .check_kernel(kernel)
     c_ <- .erode_core(.dilate_core(mask, kernel), kernel)
-    if (terra::is.factor(mask)) return(terra::ifel(is.na(mask) & !is.na(c_), 1, 0))
+    if (terra::is.factor(mask)) {
+        return(terra::ifel(is.na(mask) & !is.na(c_), 1, 0))
+    }
     valid <- !is.na(mask) & (mask != 0)
     reach <- .dilate_core(terra::ifel(valid, 1, 0), kernel) > 0
     terra::ifel(is.na(mask) & !reach, NA, c_ - .mask01(mask))

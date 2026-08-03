@@ -24,28 +24,24 @@ itself is \code{(area/mbc_area) / ref_index}, not the raw ratio directly.
 }
 \description{
 \code{raw / ref_index}, in \verb{(0, 1]}, \code{1} = a circle, where \code{raw} is
-\verb{area/area(minimum bounding circle)} and \code{ref_index} is that SAME
+\verb{area/area(minimum bounding circle)} and \code{ref_index} is that same
 formula's own score on an actual rasterized disk at \code{rast}'s own cell
 size and area. The minimum bounding circle depends only on the shape's
 own convex hull vertices, found via a deterministic (no RNG) Welzl-style
 algorithm - exact, not an approximation.
 }
 \details{
-WHY NOT JUST \code{raw}: \code{area} is a pixel COUNT, which undershoots a
-shape's true continuous area near its own boundary (a boundary cell
-only counts as "in" when its centre does), while \code{mbc_area} comes from
-EXACT hull vertices - two different measurement conventions for what
-should be the same disk. A rasterized DISK scored \code{raw = 0.953} at a
-representative resolution, not because the shape is imperfect, but from
-that convention mismatch alone. Dividing by \code{ref_index} instead cancels
-it, since both numerator and reference go through the identical
-pixel-count-area / exact-MBC-area pipeline: the same disk scores
-\code{0.996-1.000} this way, across resolutions (verified: low phase
-sensitivity here, unlike \code{gm_polsby_popper_index()}'s own marching-
-squares perimeter - see this file's own header). No \code{analytical_ref}
-opt-out is provided: the raw ratio is not a more "correct" number to
-fall back to, it is measurably the wrong one for a rasterized shape at
-any finite resolution.
+\code{area} is a pixel COUNT, which undershoots a shape's true continuous
+area near its own boundary (a boundary cell only counts as "in" when
+its centre does), while \code{mbc_area} comes from exact hull vertices - two
+different measurement conventions for what should be the same disk, so
+comparing \code{raw} against the textbook constant \code{1} would systematically
+understate compactness. Dividing by \code{ref_index} instead cancels that
+mismatch, since both numerator and reference go through the identical
+pixel-count-area / exact-MBC-area pipeline. No \code{analytical_ref}
+opt-out is provided: the raw ratio is measurably the wrong number for
+a rasterized shape at any finite resolution, not a fallback worth
+exposing.
 No \code{weighted} argument - see this file's own header for why.
 }
 \examples{

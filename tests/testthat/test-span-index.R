@@ -55,11 +55,13 @@ test_that("D_ref depends only on the weight histogram, not where it's placed", {
 
     w_center_full <- rep(NA_real_, terra::ncell(r))
     w_edge_full <- rep(NA_real_, terra::ncell(r))
-    w_center_full[valid_v] <- n - ranks + 1  # high weight near centre
-    w_edge_full[valid_v] <- ranks            # high weight near edge
+    w_center_full[valid_v] <- n - ranks + 1 # high weight near centre
+    w_edge_full[valid_v] <- ranks # high weight near edge
 
-    w_center <- r; terra::values(w_center) <- w_center_full
-    w_edge <- r; terra::values(w_edge) <- w_edge_full
+    w_center <- r
+    terra::values(w_center) <- w_center_full
+    w_edge <- r
+    terra::values(w_edge) <- w_edge_full
 
     res_center <- gm_span_index(w_center, size = 4000, seed = 1)
     res_edge <- gm_span_index(w_edge, size = 4000, seed = 1)
