@@ -35,11 +35,11 @@ equal-area reference circle itself, a terra SpatVector, for plotting.
 
 ## Details
 
-KNOWN LIMITATION (ported unchanged from shapeindices): for a multi-part
-shape, the reference circle is centred at the OVERALL centroid, which
-for well-separated parts can sit in the empty space between them - once
-the circle's radius is smaller than the distance to the nearest part,
-the index is exactly 0, not just low.
+KNOWN LIMITATION: for a multi-part shape, the reference circle is
+centred at the OVERALL centroid, which for well-separated parts can sit
+in the empty space between them - once the circle's radius is smaller
+than the distance to the nearest part, the index is exactly 0, not just
+low.
 
 ## Examples
 

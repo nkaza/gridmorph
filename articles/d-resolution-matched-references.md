@@ -33,22 +33,23 @@ reasonable rounding:
 ``` r
 
 make_disk <- function(n = 81, radius = 30) {
-  r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
-  cx <- init(r, "x") - n / 2; cy <- init(r, "y") - n / 2
-  ifel(sqrt(cx^2 + cy^2) <= radius, 1, 0)
+    r <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
+    cx <- init(r, "x") - n / 2
+    cy <- init(r, "y") - n / 2
+    ifel(sqrt(cx^2 + cy^2) <= radius, 1, 0)
 }
 disk <- make_disk()
 
-depth   <- gm_depth_index(disk)
-pp      <- gm_polsby_popper_index(disk)
-reock   <- gm_reock_index(disk)
-detour  <- gm_detour_index(disk)
+depth <- gm_depth_index(disk)
+pp <- gm_polsby_popper_index(disk)
+reock <- gm_reock_index(disk)
+detour <- gm_detour_index(disk)
 
 raw_scores <- c(
-  depth          = depth$mean_depth / (sqrt(depth$area / pi) / 3),
-  polsby_popper  = 4 * pi * pp$area / pp$perimeter^2,
-  reock          = reock$area / reock$mbc_area,
-  detour         = 2 * sqrt(pi * detour$area) / detour$hull_perimeter
+    depth          = depth$mean_depth / (sqrt(depth$area / pi) / 3),
+    polsby_popper  = 4 * pi * pp$area / pp$perimeter^2,
+    reock          = reock$area / reock$mbc_area,
+    detour         = 2 * sqrt(pi * detour$area) / detour$hull_perimeter
 )
 knitr::kable(format = "html", round(raw_scores, 3), col.names = "raw score (a perfect disk should give 1)")
 ```
@@ -65,8 +66,10 @@ the fix in effect - every one lands close to 1:
 
 ``` r
 
-fixed_scores <- c(depth = depth$index, polsby_popper = pp$index,
-                   reock = reock$index, detour = detour$index)
+fixed_scores <- c(
+    depth = depth$index, polsby_popper = pp$index,
+    reock = reock$index, detour = detour$index
+)
 knitr::kable(format = "html", round(fixed_scores, 3), col.names = "gridmorph's actual index")
 ```
 

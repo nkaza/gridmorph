@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gridmorph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
       <h1>1. Basic Usage</h1>
 
       <p class="author">Nikhil Kaza</p>
-      <p class="date">2026-07-26</p>
+      <p class="date">2026-08-03</p>
 
       <small class="dont-index">Source: <a href="https://github.com/nkaza/gridmorph/blob/main/vignettes/a-basic-usage.qmd" class="external-link"><code>vignettes/a-basic-usage.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -120,149 +120,154 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rspatial.org/" class="external-link">terra</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">make_disk</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span>, <span class="va">radius</span> <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
-<span>  <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span>; <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">radius</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">radius</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">make_pinwheel</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span>, <span class="va">blades</span> <span class="op">=</span> <span class="fl">4</span>, <span class="va">r_max</span> <span class="op">=</span> <span class="fl">35</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
-<span>  <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span>; <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>  <span class="va">theta</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/atan2.html" class="external-link">atan2</a></span><span class="op">(</span><span class="va">cy</span>, <span class="va">cx</span><span class="op">)</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span></span>
-<span>  <span class="va">sector_width</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="va">blades</span></span>
-<span>  <span class="va">theta_local</span> <span class="op">&lt;-</span> <span class="va">theta</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="va">sector_width</span></span>
-<span>  <span class="co"># each blade sweeps from a point (theta_local = 0) out to r_max</span></span>
-<span>  <span class="co"># (theta_local = sector_width) - `blades` copies, evenly rotated</span></span>
-<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_max</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_local</span> <span class="op">/</span> <span class="va">sector_width</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">theta</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/atan2.html" class="external-link">atan2</a></span><span class="op">(</span><span class="va">cy</span>, <span class="va">cx</span><span class="op">)</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span></span>
+<span>    <span class="va">sector_width</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="va">blades</span></span>
+<span>    <span class="va">theta_local</span> <span class="op">&lt;-</span> <span class="va">theta</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="va">sector_width</span></span>
+<span>    <span class="co"># each blade sweeps from a point (theta_local = 0) out to r_max</span></span>
+<span>    <span class="co"># (theta_local = sector_width) - `blades` copies, evenly rotated</span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_max</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_local</span> <span class="op">/</span> <span class="va">sector_width</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">make_dumbbell</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span>, <span class="va">r_ball</span> <span class="op">=</span> <span class="fl">16</span>, <span class="va">bar_half_width</span> <span class="op">=</span> <span class="fl">4</span>, <span class="va">gap</span> <span class="op">=</span> <span class="fl">50</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
-<span>  <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span>; <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>  <span class="va">ball1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">cx</span> <span class="op">+</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_ball</span></span>
-<span>  <span class="va">ball2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">cx</span> <span class="op">-</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_ball</span></span>
-<span>  <span class="va">bar</span>   <span class="op">&lt;-</span> <span class="op">(</span><span class="va">cx</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">cx</span> <span class="op">&lt;=</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cy</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">bar_half_width</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">ball1</span> <span class="op">|</span> <span class="va">ball2</span> <span class="op">|</span> <span class="va">bar</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">ball1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">cx</span> <span class="op">+</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_ball</span></span>
+<span>    <span class="va">ball2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">cx</span> <span class="op">-</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">r_ball</span></span>
+<span>    <span class="va">bar</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">cx</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">cx</span> <span class="op">&lt;=</span> <span class="va">gap</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cy</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">bar_half_width</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">ball1</span> <span class="op">|</span> <span class="va">ball2</span> <span class="op">|</span> <span class="va">bar</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">make_ring</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span>, <span class="va">r_outer</span> <span class="op">=</span> <span class="fl">32</span>, <span class="va">r_inner</span> <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
-<span>  <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span>; <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>  <span class="va">rad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">rad</span> <span class="op">&lt;=</span> <span class="va">r_outer</span> <span class="op">&amp;</span> <span class="va">rad</span> <span class="op">&gt;=</span> <span class="va">r_inner</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">cy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"y"</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">rad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cx</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">cy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">rad</span> <span class="op">&lt;=</span> <span class="va">r_outer</span> <span class="op">&amp;</span> <span class="va">rad</span> <span class="op">&gt;=</span> <span class="va">r_inner</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">make_L</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
-<span>  <span class="va">r</span><span class="op">[</span><span class="fl">10</span><span class="op">:</span><span class="fl">70</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">35</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span>  <span class="va">r</span><span class="op">[</span><span class="fl">45</span><span class="op">:</span><span class="fl">70</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">70</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span>  <span class="va">r</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span>nrows <span class="op">=</span> <span class="va">n</span>, ncols <span class="op">=</span> <span class="va">n</span>, xmin <span class="op">=</span> <span class="fl">0</span>, xmax <span class="op">=</span> <span class="va">n</span>, ymin <span class="op">=</span> <span class="fl">0</span>, ymax <span class="op">=</span> <span class="va">n</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>    <span class="va">r</span><span class="op">[</span><span class="fl">10</span><span class="op">:</span><span class="fl">70</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">35</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span>    <span class="va">r</span><span class="op">[</span><span class="fl">45</span><span class="op">:</span><span class="fl">70</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">70</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span>    <span class="va">r</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">make_patchy</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span> <span class="op">=</span> <span class="fl">81</span>,</span>
-<span>                                 <span class="va">num_patches</span> <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                                 <span class="va">fill</span> <span class="op">=</span> <span class="fl">0.15</span>,</span>
-<span>                                 <span class="va">buffer</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    </span>
+<span>                        <span class="va">num_patches</span> <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                        <span class="va">fill</span> <span class="op">=</span> <span class="fl">0.15</span>,</span>
+<span>                        <span class="va">buffer</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>        <span class="va">num_patches</span> <span class="op">&gt;</span> <span class="fl">0</span>,</span>
 <span>        <span class="va">num_patches</span> <span class="op">&lt;</span> <span class="va">n</span> <span class="op">*</span> <span class="va">n</span>,</span>
 <span>        <span class="va">fill</span> <span class="op">&gt;</span> <span class="fl">0</span>,</span>
 <span>        <span class="va">fill</span> <span class="op">&lt;=</span> <span class="fl">1</span></span>
 <span>    <span class="op">)</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="va">target</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">num_patches</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">fill</span> <span class="op">*</span> <span class="va">n</span> <span class="op">*</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="co">## raster</span></span>
 <span>    <span class="va">mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="va">n</span>, <span class="va">n</span><span class="op">)</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="co">## random seeds</span></span>
 <span>    <span class="va">seeds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">n</span>, <span class="va">num_patches</span><span class="op">)</span></span>
 <span>    <span class="va">mat</span><span class="op">[</span><span class="va">seeds</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="co">## maximum possible frontier size</span></span>
 <span>    <span class="va">max_frontier</span> <span class="op">&lt;-</span> <span class="fl">2L</span> <span class="op">*</span> <span class="va">target</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="va">frontier_cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">max_frontier</span><span class="op">)</span></span>
-<span>    <span class="va">frontier_id</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">max_frontier</span><span class="op">)</span></span>
-<span>    </span>
+<span>    <span class="va">frontier_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">max_frontier</span><span class="op">)</span></span>
+<span></span>
 <span>    <span class="va">frontier_cell</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">seeds</span></span>
-<span>    <span class="va">frontier_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span><span class="op">]</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span></span>
-<span>    </span>
+<span>    <span class="va">frontier_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_patches</span><span class="op">)</span></span>
+<span></span>
 <span>    <span class="va">nf</span> <span class="op">&lt;-</span> <span class="va">num_patches</span></span>
 <span>    <span class="va">occupied</span> <span class="op">&lt;-</span> <span class="va">num_patches</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="co">## 4-neighbour growth</span></span>
 <span>    <span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1L</span>, <span class="fl">1L</span>, <span class="fl">0L</span>, <span class="fl">0L</span><span class="op">)</span></span>
 <span>    <span class="va">dc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">0L</span>, <span class="op">-</span><span class="fl">1L</span>, <span class="fl">1L</span><span class="op">)</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="kw">while</span> <span class="op">(</span><span class="va">occupied</span> <span class="op">&lt;</span> <span class="va">target</span> <span class="op">&amp;&amp;</span> <span class="va">nf</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        </span>
 <span>        <span class="co">## random frontier element</span></span>
 <span>        <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="va">nf</span>, <span class="fl">1L</span><span class="op">)</span></span>
-<span>        </span>
+<span></span>
 <span>        <span class="va">cell</span> <span class="op">&lt;-</span> <span class="va">frontier_cell</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>        <span class="va">pid</span>  <span class="op">&lt;-</span> <span class="va">frontier_id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>        </span>
+<span>        <span class="va">pid</span> <span class="op">&lt;-</span> <span class="va">frontier_id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span></span>
 <span>        <span class="co">## remove by swap</span></span>
 <span>        <span class="va">frontier_cell</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">frontier_cell</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span></span>
-<span>        <span class="va">frontier_id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>   <span class="op">&lt;-</span> <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span></span>
+<span>        <span class="va">frontier_id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span></span>
 <span>        <span class="va">nf</span> <span class="op">&lt;-</span> <span class="va">nf</span> <span class="op">-</span> <span class="fl">1L</span></span>
-<span>        </span>
+<span></span>
 <span>        <span class="va">r</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">(</span><span class="va">cell</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span></span>
 <span>        <span class="va">c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">(</span><span class="va">cell</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span></span>
-<span>        </span>
+<span></span>
 <span>        <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
-<span>        </span>
+<span></span>
 <span>        <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="va">ord</span><span class="op">)</span> <span class="op">{</span></span>
-<span>            </span>
 <span>            <span class="va">rr</span> <span class="op">&lt;-</span> <span class="va">r</span> <span class="op">+</span> <span class="va">dr</span><span class="op">[</span><span class="va">k</span><span class="op">]</span></span>
 <span>            <span class="va">cc</span> <span class="op">&lt;-</span> <span class="va">c</span> <span class="op">+</span> <span class="va">dc</span><span class="op">[</span><span class="va">k</span><span class="op">]</span></span>
-<span>            </span>
-<span>            <span class="kw">if</span> <span class="op">(</span><span class="va">rr</span> <span class="op">&lt;</span> <span class="fl">1L</span> <span class="op">||</span> <span class="va">rr</span> <span class="op">&gt;</span> <span class="va">n</span> <span class="op">||</span> <span class="va">cc</span> <span class="op">&lt;</span> <span class="fl">1L</span> <span class="op">||</span> <span class="va">cc</span> <span class="op">&gt;</span> <span class="va">n</span><span class="op">)</span></span>
+<span></span>
+<span>            <span class="kw">if</span> <span class="op">(</span><span class="va">rr</span> <span class="op">&lt;</span> <span class="fl">1L</span> <span class="op">||</span> <span class="va">rr</span> <span class="op">&gt;</span> <span class="va">n</span> <span class="op">||</span> <span class="va">cc</span> <span class="op">&lt;</span> <span class="fl">1L</span> <span class="op">||</span> <span class="va">cc</span> <span class="op">&gt;</span> <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>                <span class="kw">next</span></span>
-<span>            </span>
-<span>            <span class="kw">if</span> <span class="op">(</span><span class="va">mat</span><span class="op">[</span><span class="va">rr</span>, <span class="va">cc</span><span class="op">]</span> <span class="op">!=</span> <span class="fl">0L</span><span class="op">)</span></span>
+<span>            <span class="op">}</span></span>
+<span></span>
+<span>            <span class="kw">if</span> <span class="op">(</span><span class="va">mat</span><span class="op">[</span><span class="va">rr</span>, <span class="va">cc</span><span class="op">]</span> <span class="op">!=</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
 <span>                <span class="kw">next</span></span>
-<span>            </span>
+<span>            <span class="op">}</span></span>
+<span></span>
 <span>            <span class="kw">if</span> <span class="op">(</span><span class="va">buffer</span><span class="op">)</span> <span class="op">{</span></span>
-<span>                </span>
 <span>                <span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="va">rr</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">rr</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span>                <span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="va">cc</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">cc</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">)</span></span>
-<span>                </span>
+<span></span>
 <span>                <span class="va">nbr</span> <span class="op">&lt;-</span> <span class="va">mat</span><span class="op">[</span><span class="va">rs</span>, <span class="va">cs</span><span class="op">]</span></span>
-<span>                </span>
-<span>                <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">nbr</span> <span class="op">&gt;</span> <span class="fl">0L</span> <span class="op">&amp;</span> <span class="va">nbr</span> <span class="op">!=</span> <span class="va">pid</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>                <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">nbr</span> <span class="op">&gt;</span> <span class="fl">0L</span> <span class="op">&amp;</span> <span class="va">nbr</span> <span class="op">!=</span> <span class="va">pid</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>                    <span class="kw">next</span></span>
+<span>                <span class="op">}</span></span>
 <span>            <span class="op">}</span></span>
-<span>            </span>
+<span></span>
 <span>            <span class="co">## occupy</span></span>
 <span>            <span class="va">mat</span><span class="op">[</span><span class="va">rr</span>, <span class="va">cc</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">pid</span></span>
 <span>            <span class="va">occupied</span> <span class="op">&lt;-</span> <span class="va">occupied</span> <span class="op">+</span> <span class="fl">1L</span></span>
-<span>            </span>
+<span></span>
 <span>            <span class="co">## current cell remains active</span></span>
 <span>            <span class="va">nf</span> <span class="op">&lt;-</span> <span class="va">nf</span> <span class="op">+</span> <span class="fl">1L</span></span>
 <span>            <span class="va">frontier_cell</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">cell</span></span>
-<span>            <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span>   <span class="op">&lt;-</span> <span class="va">pid</span></span>
-<span>            </span>
+<span>            <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">pid</span></span>
+<span></span>
 <span>            <span class="co">## new cell becomes active</span></span>
 <span>            <span class="va">nf</span> <span class="op">&lt;-</span> <span class="va">nf</span> <span class="op">+</span> <span class="fl">1L</span></span>
 <span>            <span class="va">frontier_cell</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">cc</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span> <span class="op">+</span> <span class="va">rr</span></span>
-<span>            <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span>   <span class="op">&lt;-</span> <span class="va">pid</span></span>
-<span>            </span>
+<span>            <span class="va">frontier_id</span><span class="op">[</span><span class="va">nf</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">pid</span></span>
+<span></span>
 <span>            <span class="kw">break</span></span>
 <span>        <span class="op">}</span></span>
 <span>    <span class="op">}</span></span>
-<span>    </span>
+<span></span>
 <span>    <span class="va">mat</span><span class="op">[</span><span class="va">mat</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_integer_</span></span>
-<span>    <span class="va">mat</span><span class="op">[</span><span class="va">mat</span><span class="op">&gt;</span><span class="fl">0</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="co"># Remove this if you want to preserve the patch id.</span></span>
-<span>    </span>
-<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">mat</span>, crs<span class="op">=</span><span class="st">"local"</span><span class="op">)</span></span>
+<span>    <span class="va">mat</span><span class="op">[</span><span class="va">mat</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="co"># Remove this if you want to preserve the patch id.</span></span>
+<span></span>
+<span>    <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">mat</span>, crs <span class="op">=</span> <span class="st">"local"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>disk <span class="op">=</span> <span class="fu">make_disk</span><span class="op">(</span><span class="op">)</span>, pinwheel <span class="op">=</span> <span class="fu">make_pinwheel</span><span class="op">(</span><span class="op">)</span>, dumbbell <span class="op">=</span> <span class="fu">make_dumbbell</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>               ring <span class="op">=</span> <span class="fu">make_ring</span><span class="op">(</span><span class="op">)</span>, L <span class="op">=</span> <span class="fu">make_L</span><span class="op">(</span><span class="op">)</span>, patchy <span class="op">=</span> <span class="fu">make_patchy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    disk <span class="op">=</span> <span class="fu">make_disk</span><span class="op">(</span><span class="op">)</span>, pinwheel <span class="op">=</span> <span class="fu">make_pinwheel</span><span class="op">(</span><span class="op">)</span>, dumbbell <span class="op">=</span> <span class="fu">make_dumbbell</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    ring <span class="op">=</span> <span class="fu">make_ring</span><span class="op">(</span><span class="op">)</span>, L <span class="op">=</span> <span class="fu">make_L</span><span class="op">(</span><span class="op">)</span>, patchy <span class="op">=</span> <span class="fu">make_patchy</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">shapes_stack</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">shapes_stack</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">)</span></span>
@@ -334,7 +339,7 @@
 <td style="text-align: right;">0.665</td>
 <td style="text-align: right;">0.425</td>
 <td style="text-align: right;">0.675</td>
-<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.398</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">moment_of_inertia</td>
@@ -343,7 +348,7 @@
 <td style="text-align: right;">0.411</td>
 <td style="text-align: right;">0.523</td>
 <td style="text-align: right;">0.689</td>
-<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">0.193</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">moment_isotropy</td>
@@ -352,7 +357,7 @@
 <td style="text-align: right;">0.093</td>
 <td style="text-align: right;">1.000</td>
 <td style="text-align: right;">0.400</td>
-<td style="text-align: right;">0.058</td>
+<td style="text-align: right;">0.047</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">directional_balance</td>
@@ -361,7 +366,7 @@
 <td style="text-align: right;">0.999</td>
 <td style="text-align: right;">1.000</td>
 <td style="text-align: right;">0.926</td>
-<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.879</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">convexity</td>
@@ -370,7 +375,7 @@
 <td style="text-align: right;">0.897</td>
 <td style="text-align: right;">0.594</td>
 <td style="text-align: right;">0.941</td>
-<td style="text-align: right;">0.666</td>
+<td style="text-align: right;">0.704</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">span</td>
@@ -379,7 +384,7 @@
 <td style="text-align: right;">0.662</td>
 <td style="text-align: right;">0.711</td>
 <td style="text-align: right;">0.787</td>
-<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">0.507</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">radial_concentration</td>
@@ -388,7 +393,7 @@
 <td style="text-align: right;">0.661</td>
 <td style="text-align: right;">0.727</td>
 <td style="text-align: right;">0.838</td>
-<td style="text-align: right;">0.450</td>
+<td style="text-align: right;">0.469</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">hull_ratio</td>
@@ -397,7 +402,7 @@
 <td style="text-align: right;">0.710</td>
 <td style="text-align: right;">0.666</td>
 <td style="text-align: right;">0.803</td>
-<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.473</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">polsby_popper</td>
@@ -406,7 +411,7 @@
 <td style="text-align: right;">0.465</td>
 <td style="text-align: right;">0.280</td>
 <td style="text-align: right;">0.593</td>
-<td style="text-align: right;">0.114</td>
+<td style="text-align: right;">0.112</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">width_length_ratio</td>
@@ -415,7 +420,7 @@
 <td style="text-align: right;">0.407</td>
 <td style="text-align: right;">1.000</td>
 <td style="text-align: right;">1.000</td>
-<td style="text-align: right;">0.371</td>
+<td style="text-align: right;">0.304</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">reock</td>
@@ -424,7 +429,7 @@
 <td style="text-align: right;">0.354</td>
 <td style="text-align: right;">0.687</td>
 <td style="text-align: right;">0.447</td>
-<td style="text-align: right;">0.165</td>
+<td style="text-align: right;">0.176</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">detour</td>
@@ -433,7 +438,7 @@
 <td style="text-align: right;">0.747</td>
 <td style="text-align: right;">0.828</td>
 <td style="text-align: right;">0.806</td>
-<td style="text-align: right;">0.520</td>
+<td style="text-align: right;">0.561</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">exchange</td>
@@ -442,7 +447,7 @@
 <td style="text-align: right;">0.438</td>
 <td style="text-align: right;">0.550</td>
 <td style="text-align: right;">0.726</td>
-<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">0.224</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">geodesic_span</td>
@@ -469,7 +474,7 @@
 <td style="text-align: right;">0.578</td>
 <td style="text-align: right;">0.299</td>
 <td style="text-align: right;">0.628</td>
-<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">0.212</td>
 </tr>
 </tbody>
 </table>
@@ -492,7 +497,7 @@
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/patches.html" class="external-link">patches</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">patchy</span>, directions <span class="op">=</span> <span class="fl">8</span>, zeroAsNA <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"max"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>  <span class="co"># number of disjoint pieces</span></span></code></pre></div>
+<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/global.html" class="external-link">global</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"max"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="co"># number of disjoint pieces</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 7</code></pre>
 </div>
@@ -530,13 +535,15 @@ larger `size` cannot fix this.</code></pre>
 <span><span class="va">raster_to_multipolygon</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/as.polygons.html" class="external-link">as.polygons</a></span><span class="op">(</span><span class="va">r</span>, dissolve <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">scaling</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">np</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">make_patchy</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">121</span>, num_patches <span class="op">=</span> <span class="va">np</span>, fill <span class="op">=</span> <span class="fl">0.15</span>, buffer <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="va">poly</span> <span class="op">&lt;-</span> <span class="fu">raster_to_multipolygon</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
-<span>  <span class="va">t_gm</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="../reference/gm_shape_indices.html">gm_shape_indices</a></span><span class="op">(</span><span class="va">r</span>, size <span class="op">=</span> <span class="fl">1500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">t_vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/shape_indices.html" class="external-link">shape_indices</a></span><span class="op">(</span><span class="va">poly</span>, deterministic <span class="op">=</span> <span class="cn">FALSE</span>, size <span class="op">=</span> <span class="fl">1500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>patches <span class="op">=</span> <span class="va">np</span>, gridmorph <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_gm</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>             `shapeindices (Monte Carlo)` <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_vec</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>             check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">make_patchy</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">121</span>, num_patches <span class="op">=</span> <span class="va">np</span>, fill <span class="op">=</span> <span class="fl">0.15</span>, buffer <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="va">poly</span> <span class="op">&lt;-</span> <span class="fu">raster_to_multipolygon</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span>    <span class="va">t_gm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="../reference/gm_shape_indices.html">gm_shape_indices</a></span><span class="op">(</span><span class="va">r</span>, size <span class="op">=</span> <span class="fl">1500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">t_vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/shape_indices.html" class="external-link">shape_indices</a></span><span class="op">(</span><span class="va">poly</span>, deterministic <span class="op">=</span> <span class="cn">FALSE</span>, size <span class="op">=</span> <span class="fl">1500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        patches <span class="op">=</span> <span class="va">np</span>, gridmorph <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_gm</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>        `shapeindices (Monte Carlo)` <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_vec</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>        check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"html"</span>, <span class="va">scaling</span>, caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Seconds for all "</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">all_results</span><span class="op">)</span>, <span class="st">" gridmorph indices vs. all thirteen shapeindices indices, same shapes, increasing patch count at roughly fixed total area."</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -550,13 +557,13 @@ larger `size` cannot fix this.</code></pre>
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">1.66</td>
-<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">1.62</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">1.81</td>
-<td style="text-align: right;">2.43</td>
+<td style="text-align: right;">1.64</td>
+<td style="text-align: right;">2.42</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">10</td>
@@ -565,18 +572,18 @@ larger `size` cannot fix this.</code></pre>
 </tr>
 <tr class="even">
 <td style="text-align: right;">20</td>
-<td style="text-align: right;">1.63</td>
-<td style="text-align: right;">3.85</td>
+<td style="text-align: right;">1.65</td>
+<td style="text-align: right;">3.86</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">40</td>
-<td style="text-align: right;">1.65</td>
-<td style="text-align: right;">5.82</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">5.88</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">80</td>
-<td style="text-align: right;">1.68</td>
-<td style="text-align: right;">7.92</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">7.91</td>
 </tr>
 </tbody>
 </table>
@@ -586,11 +593,11 @@ larger `size` cannot fix this.</code></pre>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deterministic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">10</span>, <span class="fl">40</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">np</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">make_patchy</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">121</span>, num_patches <span class="op">=</span> <span class="va">np</span>, fill <span class="op">=</span> <span class="fl">0.15</span>, buffer <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="va">poly</span> <span class="op">&lt;-</span> <span class="fu">raster_to_multipolygon</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
-<span>  <span class="va">n_tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/cdt_triangles.html" class="external-link">cdt_triangles</a></span><span class="op">(</span><span class="va">poly</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/shape_indices.html" class="external-link">shape_indices</a></span><span class="op">(</span><span class="va">poly</span>, which <span class="op">=</span> <span class="st">"convexity"</span>, deterministic <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>patches <span class="op">=</span> <span class="va">np</span>, n_triangles <span class="op">=</span> <span class="va">n_tri</span>, seconds <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">make_patchy</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">121</span>, num_patches <span class="op">=</span> <span class="va">np</span>, fill <span class="op">=</span> <span class="fl">0.15</span>, buffer <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="va">poly</span> <span class="op">&lt;-</span> <span class="fu">raster_to_multipolygon</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span>    <span class="va">n_tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/cdt_triangles.html" class="external-link">cdt_triangles</a></span><span class="op">(</span><span class="va">poly</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://nkaza.github.io/shapeindices/reference/shape_indices.html" class="external-link">shape_indices</a></span><span class="op">(</span><span class="va">poly</span>, which <span class="op">=</span> <span class="st">"convexity"</span>, deterministic <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>patches <span class="op">=</span> <span class="va">np</span>, n_triangles <span class="op">=</span> <span class="va">n_tri</span>, seconds <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"html"</span>, <span class="va">deterministic</span>, caption <span class="op">=</span> <span class="st">"shapeindices' own deterministic (exhaustive) convexity_index() mode, same patchy shapes."</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -605,17 +612,17 @@ larger `size` cannot fix this.</code></pre>
 <tr class="odd">
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">264</td>
-<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">0.78</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">516</td>
-<td style="text-align: right;">1.93</td>
+<td style="text-align: right;">1.95</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">40</td>
 <td style="text-align: right;">1036</td>
-<td style="text-align: right;">4.40</td>
+<td style="text-align: right;">4.34</td>
 </tr>
 </tbody>
 </table>
@@ -629,10 +636,12 @@ larger `size` cannot fix this.</code></pre>
 <p>A plain binary mask (every inside cell equal to <code>1</code>) gives the identical answer either way, since there’s no variation in mass to matter. A genuinely continuous raster is where the difference shows up, e.g.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gradient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">dumbbell</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">41</span>  <span class="co"># 0 (left) to ~120 (right)</span></span>
+<code class="sourceCode R"><span><span class="va">gradient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/init.html" class="external-link">init</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">dumbbell</span>, <span class="st">"x"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">41</span> <span class="co"># 0 (left) to ~120 (right)</span></span>
 <span><span class="va">weight_rast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">dumbbell</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">gradient</span>, <span class="cn">NA</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">weight_rast</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"viridis"</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"dumbbell, weighted by an x-gradient"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">weight_rast</span>,</span>
+<span>    col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"viridis"</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    main <span class="op">=</span> <span class="st">"dumbbell, weighted by an x-gradient"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="a-basic-usage_files/figure-html/weighted-gradient-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
@@ -642,8 +651,8 @@ larger `size` cannot fix this.</code></pre>
 </div>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plain</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gm_moment_of_inertia_index.html">gm_moment_of_inertia_index</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">dumbbell</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
-<span><span class="va">ignored</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gm_moment_of_inertia_index.html">gm_moment_of_inertia_index</a></span><span class="op">(</span><span class="va">weight_rast</span>, weighted <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
+<code class="sourceCode R"><span><span class="va">plain</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gm_moment_of_inertia_index.html">gm_moment_of_inertia_index</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">dumbbell</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
+<span><span class="va">ignored</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gm_moment_of_inertia_index.html">gm_moment_of_inertia_index</a></span><span class="op">(</span><span class="va">weight_rast</span>, weighted <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
 <span><span class="va">weighted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gm_moment_of_inertia_index.html">gm_moment_of_inertia_index</a></span><span class="op">(</span><span class="va">weight_rast</span>, weighted <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">index</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">plain</span>, <span class="va">ignored</span>, <span class="va">weighted</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -689,7 +698,7 @@ larger `size` cannot fix this.</code></pre>
 <p><code>gridmorph</code> also exposes standard morphological operators directly on <code>terra</code> rasters - <code><a href="../reference/erode.html">erode()</a></code>, <code><a href="../reference/dilate.html">dilate()</a></code>, <code><a href="../reference/opening.html">opening()</a></code>, <code><a href="../reference/closing.html">closing()</a></code>, <code><a href="../reference/tophat.html">tophat()</a></code>, <code><a href="../reference/bottomhat.html">bottomhat()</a></code> - something <code>terra</code> itself doesn’t provide with configurable structuring elements. A <code>kernel</code> argument takes any matrix (<code>1</code> = included, <code>NA</code> = excluded), or one of three named shortcuts:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_box.html">se_box</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>      <span class="co"># a 5x5 square</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_box.html">se_box</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="co"># a 5x5 square</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     [,1] [,2] [,3] [,4] [,5]
 [1,]    1    1    1    1    1
@@ -699,7 +708,7 @@ larger `size` cannot fix this.</code></pre>
 [5,]    1    1    1    1    1</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_disc.html">se_disc</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>     <span class="co"># a Euclidean disc of radius 2</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_disc.html">se_disc</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="co"># a Euclidean disc of radius 2</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     [,1] [,2] [,3] [,4] [,5]
 [1,]   NA   NA    1   NA   NA
@@ -709,7 +718,7 @@ larger `size` cannot fix this.</code></pre>
 [5,]   NA   NA    1   NA   NA</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_diamond.html">se_diamond</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>  <span class="co"># a Manhattan (L1) diamond of radius 2</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/se_diamond.html">se_diamond</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="co"># a Manhattan (L1) diamond of radius 2</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     [,1] [,2] [,3] [,4] [,5]
 [1,]   NA   NA    1   NA   NA
@@ -723,8 +732,10 @@ larger `size` cannot fix this.</code></pre>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pinwheel_opened</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/opening.html">opening</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">pinwheel</span>, <span class="fu"><a href="../reference/se_disc.html">se_disc</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">pinwheel</span>, <span class="va">pinwheel_opened</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"steelblue"</span><span class="op">)</span>,</span>
-<span>     legend <span class="op">=</span> <span class="cn">FALSE</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pinwheel"</span>, <span class="st">"opening(pinwheel, se_disc(3))"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">shapes</span><span class="op">$</span><span class="va">pinwheel</span>, <span class="va">pinwheel_opened</span><span class="op">)</span>,</span>
+<span>    col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"steelblue"</span><span class="op">)</span>,</span>
+<span>    legend <span class="op">=</span> <span class="cn">FALSE</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pinwheel"</span>, <span class="st">"opening(pinwheel, se_disc(3))"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="a-basic-usage_files/figure-html/morphology-demo-1.png" class="quarto-figure quarto-figure-center" width="672"></p>

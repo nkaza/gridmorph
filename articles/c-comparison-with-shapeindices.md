@@ -22,14 +22,14 @@ library(sf)
 library(terra)
 
 nc <- st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE) |>
-  st_transform(32119)  # NC state plane (metres) - nc.shp ships in NAD27 lon/lat
+    st_transform(32119) # NC state plane (metres) - nc.shp ships in NAD27 lon/lat
 
 subset <- nc[nc$NAME %in% c("Wake", "Durham", "Orange", "Chatham"), ]
 subset_union <- st_union(subset)
-subset_vect  <- vect(subset)
+subset_vect <- vect(subset)
 
 nc_union <- st_union(nc)
-nc_vect  <- vect(nc_union)
+nc_vect <- vect(nc_union)
 ```
 
 Two shapes recur throughout: `subset_union` (four contiguous Research
@@ -67,18 +67,20 @@ on each:
 
 
 rasterize_at <- function(vect_poly, n) {
-  bb <- ext(vect_poly)
-  cellsize <- max(bb$xmax - bb$xmin, bb$ymax - bb$ymin) / n
-  template <- rast(bb, resolution = cellsize, crs = crs(vect_poly))
-  rasterize(vect_poly, template, field = 1, background = 0)
+    bb <- ext(vect_poly)
+    cellsize <- max(bb$xmax - bb$xmin, bb$ymax - bb$ymin) / n
+    template <- rast(bb, resolution = cellsize, crs = crs(vect_poly))
+    rasterize(vect_poly, template, field = 1, background = 0)
 }
 
 convergence <- do.call(rbind, lapply(c(25, 50, 100, 200), function(n) {
-  r <- rasterize_at(subset_vect, n)
-  n_valid <- as.numeric(global(r == 1, "sum", na.rm = TRUE))
-  res <- gm_shape_indices(r, which = c("hull_ratio", "polsby_popper", "depth", "moment_of_inertia"),
-                           size = 3000, seed = 1)
-  data.frame(n_cells_per_side = n, n_valid_cells = n_valid, t(res))
+    r <- rasterize_at(subset_vect, n)
+    n_valid <- as.numeric(global(r == 1, "sum", na.rm = TRUE))
+    res <- gm_shape_indices(r,
+        which = c("hull_ratio", "polsby_popper", "depth", "moment_of_inertia"),
+        size = 3000, seed = 1
+    )
+    data.frame(n_cells_per_side = n, n_valid_cells = n_valid, t(res))
 }))
 knitr::kable(format = "html", t(convergence), digits = 3, row.names = TRUE)
 ```
@@ -135,8 +137,10 @@ vec_weighted <- shape_indices_sf(subset, byrow = FALSE, weights = "BIR74", id = 
 vec_w <- st_drop_geometry(vec_weighted)[, c("moment_of_inertia_index", "convexity_index", "hull_ratio_index")]
 
 r_bir74 <- rasterize(subset_vect, rasterize_at(subset_vect, 200), field = "BIR74")
-gm_w <- gm_shape_indices(r_bir74, which = c("moment_of_inertia", "convexity", "hull_ratio"),
-                          weighted = TRUE, size = 1500, seed = 1)
+gm_w <- gm_shape_indices(r_bir74,
+    which = c("moment_of_inertia", "convexity", "hull_ratio"),
+    weighted = TRUE, size = 1500, seed = 1
+)
 
 comparison <- rbind(vector = unlist(vec_w), raster = gm_w[c("moment_of_inertia", "convexity", "hull_ratio")])
 knitr::kable(format = "html", t(comparison), digits = 3)
@@ -196,15 +200,17 @@ cells-per-side raster from above):
 r_200 <- rasterize_at(subset_vect, 200)
 
 t_vector <- system.time(vec_all <- shape_indices(subset_union))
-t_raster <- system.time(gm_all  <- gm_shape_indices(r_200, size = 200, seed = 1))
+t_raster <- system.time(gm_all <- gm_shape_indices(r_200, size = 200, seed = 1))
 
-data.frame(package = c("shapeindices (vector)", "gridmorph (raster)"),
-           elapsed_seconds = c(t_vector[["elapsed"]], t_raster[["elapsed"]]))
+data.frame(
+    package = c("shapeindices (vector)", "gridmorph (raster)"),
+    elapsed_seconds = c(t_vector[["elapsed"]], t_raster[["elapsed"]])
+)
 ```
 
                     package elapsed_seconds
     1 shapeindices (vector)           0.732
-    2    gridmorph (raster)          10.319
+    2    gridmorph (raster)          10.050
 
 Both are relatively fast at this scale. The `gridmorph` time is largely
 driven by the `geodesic` indices, which are not (yet) in the
@@ -223,7 +229,7 @@ comparable level of detail (roughly 49,000 valid cells):
 ``` r
 
 r_nc <- rasterize_at(nc_vect, 500)
-as.numeric(global(r_nc == 1, "sum", na.rm = TRUE))  # valid cell count
+as.numeric(global(r_nc == 1, "sum", na.rm = TRUE)) # valid cell count
 ```
 
     [1] 48759
@@ -231,10 +237,10 @@ as.numeric(global(r_nc == 1, "sum", na.rm = TRUE))  # valid cell count
 ``` r
 
 t_full <- system.time(gm_full <- gm_shape_indices(r_nc, size = 500, seed = 1))
-t_full[["elapsed"]] 
+t_full[["elapsed"]]
 ```
 
-    [1] 1.983
+    [1] 1.997
 
 All indices, in roughly a second - not because `gridmorph`’s own math is
 cheaper per-unit, but because it never had an `O(n^2)` mode to fall into

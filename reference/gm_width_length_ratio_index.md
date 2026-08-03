@@ -4,14 +4,12 @@ The shorter side of the shape's minimum-area bounding rectangle, at ANY
 rotation, over the longer side, in `(0, 1]`, `1` = that rectangle is a
 square. Found via rotating calipers over the shape's own convex hull
 ([`terra::convHull()`](https://rspatial.github.io/terra/reference/convhull.html)) -
-deliberately NOT the raster's axis-aligned extent, matching a fix
-already made to
-[`shapeindices::width_length_ratio_index()`](https://nkaza.github.io/shapeindices/reference/width_length_ratio_index.html):
-an axis-aligned box scores a shape's elongation relative to how it
-happens to be oriented on the grid, not relative to the shape itself -
-rotating a shape in place, without changing it at all otherwise, could
-swing the old score anywhere from its true value up to a coincidental
-`1`. No `weighted` argument - see this file's own header for why.
+deliberately not the raster's axis-aligned extent: an axis-aligned box
+scores a shape's elongation relative to how it happens to be oriented on
+the grid, not relative to the shape itself, so rotating a shape in
+place, without changing it otherwise, could swing that score anywhere
+from its true value up to a coincidental `1`. No `weighted` argument -
+see this file's own header for why.
 
 ## Usage
 
@@ -40,10 +38,9 @@ plotting.
 
 ## Details
 
-KNOWN LIMITATION (ported unchanged from shapeindices): blind to both
-holes and multi-part dispersal, since only the bounding rectangle's own
-extent enters the ratio - a shape and the same shape with a large hole
-punched through it score identically.
+KNOWN LIMITATION: blind to both holes and multi-part dispersal, since
+only the bounding rectangle's own extent enters the ratio - a shape and
+the same shape with a large hole punched through it score identically.
 
 ## Examples
 

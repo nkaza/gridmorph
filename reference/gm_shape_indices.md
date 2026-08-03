@@ -96,7 +96,7 @@ gm_shape_indices(rast, which = "all", ...)
 - ...:
 
   passed to whichever of the requested index functions accept each named
-  argument ( silently ignored for the six classic metrics and
+  argument (silently ignored for the six classic metrics and
   `"geodesic_chord"`, none of which have a weighted form - see each's
   own file header for why; `size`/`seed` are accepted by all five Monte
   Carlo indices now, including the two geodesic ones - same argument

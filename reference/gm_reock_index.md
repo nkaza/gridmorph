@@ -1,7 +1,7 @@
 # Reock compactness score of a terra raster
 
 `raw / ref_index`, in `(0, 1]`, `1` = a circle, where `raw` is
-`area/area(minimum bounding circle)` and `ref_index` is that SAME
+`area/area(minimum bounding circle)` and `ref_index` is that same
 formula's own score on an actual rasterized disk at `rast`'s own cell
 size and area. The minimum bounding circle depends only on the shape's
 own convex hull vertices, found via a deterministic (no RNG) Welzl-style
@@ -35,22 +35,17 @@ the minimum bounding circle itself, a terra SpatVector, for plotting.
 
 ## Details
 
-WHY NOT JUST `raw`: `area` is a pixel COUNT, which undershoots a shape's
-true continuous area near its own boundary (a boundary cell only counts
-as "in" when its centre does), while `mbc_area` comes from EXACT hull
-vertices - two different measurement conventions for what should be the
-same disk. A rasterized DISK scored `raw = 0.953` at a representative
-resolution, not because the shape is imperfect, but from that convention
-mismatch alone. Dividing by `ref_index` instead cancels it, since both
-numerator and reference go through the identical pixel-count-area /
-exact-MBC-area pipeline: the same disk scores `0.996-1.000` this way,
-across resolutions (verified: low phase sensitivity here, unlike
-[`gm_polsby_popper_index()`](https://nkaza.github.io/gridmorph/reference/gm_polsby_popper_index.md)'s
-own marching- squares perimeter - see this file's own header). No
-`analytical_ref` opt-out is provided: the raw ratio is not a more
-"correct" number to fall back to, it is measurably the wrong one for a
-rasterized shape at any finite resolution. No `weighted` argument - see
-this file's own header for why.
+`area` is a pixel COUNT, which undershoots a shape's true continuous
+area near its own boundary (a boundary cell only counts as "in" when its
+centre does), while `mbc_area` comes from exact hull vertices - two
+different measurement conventions for what should be the same disk, so
+comparing `raw` against the textbook constant `1` would systematically
+understate compactness. Dividing by `ref_index` instead cancels that
+mismatch, since both numerator and reference go through the identical
+pixel-count-area / exact-MBC-area pipeline. No `analytical_ref` opt-out
+is provided: the raw ratio is measurably the wrong number for a
+rasterized shape at any finite resolution, not a fallback worth
+exposing. No `weighted` argument - see this file's own header for why.
 
 ## Examples
 

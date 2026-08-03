@@ -35,7 +35,7 @@ shapes:
 
 ``` r
 
-se_box(2)      # a 5x5 square
+se_box(2) # a 5x5 square
 ```
 
          [,1] [,2] [,3] [,4] [,5]
@@ -47,7 +47,7 @@ se_box(2)      # a 5x5 square
 
 ``` r
 
-se_disc(2)     # a Euclidean disc of radius 2
+se_disc(2) # a Euclidean disc of radius 2
 ```
 
          [,1] [,2] [,3] [,4] [,5]
@@ -119,10 +119,12 @@ plot(cleaned2, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, main
 
 ``` r
 
-cat("cells differing from the true disk \n",
-     "noisy:", sum(values(noisy) != values(disk)), "\n",
-     "O-C:", sum(values(cleaned1) != values(disk)), "\n",
-     "C-O:", sum(values(cleaned2) != values(disk)))
+cat(
+    "cells differing from the true disk \n",
+    "noisy:", sum(values(noisy) != values(disk)), "\n",
+    "O-C:", sum(values(cleaned1) != values(disk)), "\n",
+    "C-O:", sum(values(cleaned2) != values(disk))
+)
 ```
 
     cells differing from the true disk
@@ -213,7 +215,7 @@ flags exactly the bump and nothing else:
 ``` r
 
 plateau <- ifel(disk_mask == 1, 50, NA)
-bump <- ifel(sqrt((gcx - 10)^2 + (gcy + 5)^2) <= 2, 20, 0)  # radius 2, smaller than the se_disc(3) below
+bump <- ifel(sqrt((gcx - 10)^2 + (gcy + 5)^2) <= 2, 20, 0) # radius 2, smaller than the se_disc(3) below
 weight_rast <- plateau + bump
 
 weight_th <- tophat(weight_rast, se_disc(3))
@@ -290,9 +292,9 @@ the same spatial position in every panel:
 n <- 25
 landcover <- rast(nrows = n, ncols = n, xmin = 0, xmax = n, ymin = 0, ymax = n, crs = "local")
 values(landcover) <- 1
-landcover[, 19:25] <- 2       # a solid class-2 block on the right
-landcover[12, 18] <- 2        # a stray class-2 cell poking into class 1
-landcover[12, 6] <- NA        # an interior gap, well away from the class boundary
+landcover[, 19:25] <- 2 # a solid class-2 block on the right
+landcover[12, 18] <- 2 # a stray class-2 cell poking into class 1
+landcover[12, 6] <- NA # an interior gap, well away from the class boundary
 landcover <- as.factor(landcover)
 k <- se_box(1)
 
@@ -364,7 +366,7 @@ r1 <- opening(disk_factor, se_diamond(2))
 r2 <- opening(noisy, se_diamond(2))
 
 par(mfrow = c(1, 3))
-plot(disk_factor, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, main = "Categorical raster", colNA = 'red')
+plot(disk_factor, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, main = "Categorical raster", colNA = "red")
 plot(r1, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, main = "Opening (Cat)", colNA = "red")
 plot(r2, col = c("white", "steelblue"), legend = FALSE, axes = FALSE, main = "Opening (Bin)", colNA = "red")
 ```

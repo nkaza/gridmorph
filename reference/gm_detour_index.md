@@ -1,8 +1,8 @@
 # Detour compactness score of a terra raster
 
 `raw / ref_index`, in `(0, 1]`, `1` = a circle, where `raw` is the ratio
-of the equal-area circle's ANALYTICAL perimeter to the perimeter of the
-shape's own convex hull, and `ref_index` is that SAME formula's own
+of the equal-area circle's analytical perimeter to the perimeter of the
+shape's own convex hull, and `ref_index` is that same formula's own
 score on an actual rasterized disk at `rast`'s own cell size and area.
 Angel, Parent & Civco (2010) introduce this to measure how hard a shape
 is to circumnavigate as an obstacle. The hull's own perimeter needs no
@@ -42,22 +42,16 @@ directly.
 
 ## Details
 
-WHY NOT JUST `raw`: under centre-based rasterization, a boundary cell's
-own far CORNER can sit outside the shape's true continuous boundary by
-up to half a cell's diagonal, so the hull built from those corners has
-vertices that genuinely protrude past the true circle - its perimeter
-comes out LARGER than the analytical circle's own, even for an actual
-disk. That scored `raw = 0.982` at a representative resolution. Dividing
-by `ref_index` instead cancels it, since both numerator and reference go
-through the identical hull-perimeter pipeline: the same disk scores
-`0.997-1.000` this way, across resolutions (verified: low phase
-sensitivity here, unlike
-[`gm_polsby_popper_index()`](https://nkaza.github.io/gridmorph/reference/gm_polsby_popper_index.md)'s
-own marching-squares perimeter - see this file's own header). No
-`analytical_ref` opt-out is provided: the raw ratio is not a more
-"correct" number to fall back to, it is measurably the wrong one for a
-rasterized shape at any finite resolution. No `weighted` argument - see
-this file's own header for why.
+Under centre-based rasterization, a boundary cell's own far corner can
+sit outside the shape's true continuous boundary by up to half a cell's
+diagonal, so the hull built from those corners has vertices that
+genuinely protrude past the true circle - its perimeter comes out larger
+than the analytical circle's own, even for an actual disk. Dividing by
+`ref_index` cancels that bias, since both numerator and reference go
+through the identical hull-perimeter pipeline. No `analytical_ref`
+opt-out is provided: the raw ratio is measurably the wrong number for a
+rasterized shape at any finite resolution, not a fallback worth
+exposing. No `weighted` argument - see this file's own header for why.
 
 ## Examples
 
