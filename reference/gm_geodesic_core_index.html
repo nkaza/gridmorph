@@ -73,7 +73,15 @@ missing data) rather than genuinely intended as excluded shape.</p></dd>
 
 
 <dt id="arg-weighted">weighted<a class="anchor" aria-label="anchor" href="#arg-weighted"></a></dt>
-<dd><p>logical; whether raster values are used as weights.</p></dd>
+<dd><p>logical, default <code>TRUE</code>. Unlike every other index in
+this package, <code>rast</code>'s own cell values (a per-cell DENSITY, same
+convention as <code><a href="gm_depth_index.html">gm_depth_index()</a></code>'s own <code>weighted</code> doc) aren't just a
+ring-sorting/mean-weighting factor here - they also set the geodesic
+COST FIELD travelled through (<code>cost = 1/density</code>, so denser cells are
+cheaper to cross), making the observed depth field itself, not just
+its reference, sensitive to <code>rast</code>'s values. See this function's own
+details above for why that breaks the rearrangement-inequality
+optimality proof the other weighted indices rely on.</p></dd>
 
 
 <dt id="arg-n-bins">n_bins<a class="anchor" aria-label="anchor" href="#arg-n-bins"></a></dt>

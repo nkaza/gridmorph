@@ -26,7 +26,16 @@ gm_geodesic_core_index(rast, weighted = TRUE, n_bins = 100)
 
 - weighted:
 
-  logical; whether raster values are used as weights.
+  logical, default `TRUE`. Unlike every other index in this package,
+  `rast`'s own cell values (a per-cell DENSITY, same convention as
+  [`gm_depth_index()`](https://nkaza.github.io/gridmorph/reference/gm_depth_index.md)'s
+  own `weighted` doc) aren't just a ring-sorting/mean-weighting factor
+  here - they also set the geodesic COST FIELD travelled through
+  (`cost = 1/density`, so denser cells are cheaper to cross), making the
+  observed depth field itself, not just its reference, sensitive to
+  `rast`'s values. See this function's own details above for why that
+  breaks the rearrangement-inequality optimality proof the other
+  weighted indices rely on.
 
 - n_bins:
 

@@ -5,10 +5,16 @@ treating a whole shape - however many disjoint patches or holes it has -
 as one combined shape, the same way `shapeindices` treats a
 MULTIPOLYGON. The shape itself is derived directly from the raster's own
 values (non-`NA`, non-zero cells); a `weighted` argument on every index
-controls whether those values are also used as a density/mass field
-(`TRUE`, default) or ignored beyond defining the shape (`FALSE`). Also
-exposes morphological operators (erosion, dilation, opening, closing,
-top-hat, bottom-hat) directly on `terra` SpatRaster objects.
+controls whether those values are also used as a per-cell DENSITY field
+(`TRUE`, default; each cell's own mass is `value * cell_area`) or
+ignored beyond defining the shape (`FALSE`). This differs from
+`shapeindices`' own `weights` argument, which takes a raw, already-
+extensive per-row total (e.g. a population count) rather than a
+density - a raster cell has no natural "share of a polygon total" the
+way an `sf` row does, so a raster's own weighted indices need the caller
+to have already divided by area. Also exposes morphological operators
+(erosion, dilation, opening, closing, top-hat, bottom-hat) directly on
+`terra` SpatRaster objects.
 
 ## Planar rasters only
 

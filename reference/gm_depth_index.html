@@ -83,19 +83,28 @@ missing data) rather than genuinely intended as excluded shape.</p></dd>
 
 <dt id="arg-weighted">weighted<a class="anchor" aria-label="anchor" href="#arg-weighted"></a></dt>
 <dd><p>logical, default <code>TRUE</code>. When <code>TRUE</code>, <code>rast</code>'s own cell
-values are used as the density/mass throughout. When <code>FALSE</code>, every
-valid cell is treated as equally massed regardless of <code>rast</code>'s actual
-values - exactly reproducing the plain (unweighted) index even if
-<code>rast</code> is itself a continuous raster. If <code>rast</code> is a CATEGORICAL
-raster (<code>terra::is.factor(rast)</code> is <code>TRUE</code> - e.g. a land-use
-classification with an attached levels table) and <code>weighted = TRUE</code>,
-the category CODE NUMBERS themselves get used as mass, which is
-rarely the intended comparison (a class coded <code>3</code> outweighs one coded
-<code>1</code> for no meaningful reason) - a warning is issued but the
-computation still proceeds on the literal codes, since <code>weighted = TRUE</code> was explicitly requested; pass <code>weighted = FALSE</code> for
-categorical rasters unless the codes really are meant as magnitudes.
-This check never fires on non-categorical (including plain binary
-0/1) rasters, so <code>weighted = TRUE</code> is always safe there.</p></dd>
+values are used as a per-cell DENSITY (mass = value * cell_area, the
+same convention <code><a href="gm_moment_of_inertia_index.html">gm_moment_of_inertia_index()</a></code>'s own <code>rho</code> uses
+throughout this package) - NOT a raw per-cell count/total; a raster
+holding raw counts should be converted to density (divide by cell
+area) before being passed in, the same way <code>shapeindices</code>' own
+<code>weights</code> argument (a raw, already-extensive column like a
+population count) gets divided by each row's own area internally
+before use - see that package's <code>constrained_mesh()</code> for the
+parallel vector-side convention. When <code>FALSE</code>, every valid cell is
+treated as equally massed regardless of <code>rast</code>'s actual values -
+exactly reproducing the plain (unweighted) index even if <code>rast</code> is
+itself a continuous raster. If <code>rast</code> is a CATEGORICAL raster
+(<code>terra::is.factor(rast)</code> is <code>TRUE</code> - e.g. a land-use classification
+with an attached levels table) and <code>weighted = TRUE</code>, the category
+CODE NUMBERS themselves get used as the density, which is rarely the
+intended comparison (a class coded <code>3</code> outweighs one coded <code>1</code> for
+no meaningful reason) - a warning is issued but the computation
+still proceeds on the literal codes, since <code>weighted = TRUE</code> was
+explicitly requested; pass <code>weighted = FALSE</code> for categorical
+rasters unless the codes really are meant as magnitudes. This check
+never fires on non-categorical (including plain binary 0/1) rasters,
+so <code>weighted = TRUE</code> is always safe there.</p></dd>
 
 
 <dt id="arg-n-bins">n_bins<a class="anchor" aria-label="anchor" href="#arg-n-bins"></a></dt>
