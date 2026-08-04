@@ -249,13 +249,13 @@ gm_geodesic_span_index <- function(rast, weighted = TRUE, size = 40, seed = NULL
     .check_mc_size(size, prep$valid, formula = "geodesic", fn_name = "gm_geodesic_span_index")
     if (!is.null(seed)) set.seed(seed)
 
-    w <- .mass_raster(rast, prep$valid, weighted)
+    w <- .resolve_weight_raster(rast, prep$valid, weighted)
 
     src_pts <- .sample_valid_points(prep$valid, w, size)
     src_cells <- terra::cellFromXY(prep$valid, src_pts)
     actual <- .geodesic_source_means(prep$valid, src_cells, w)
 
-    bins <- .adaptive_density_bins(prep$valid, w, n_bins)
+    bins <- .adaptive_density_bins(prep$valid, w / prep$cell_area, n_bins)
     ref <- .reference_disk_raster_weighted(prep$cell_area, bins$density, bins$count)
     ref_src_pts <- .sample_valid_points(ref$valid, ref$weight, size)
     ref_src_cells <- terra::cellFromXY(ref$valid, ref_src_pts)
@@ -361,7 +361,15 @@ gm_geodesic_chord_index <- function(rast, size = 40, seed = NULL) {
 #' is.
 #'
 #' @inheritParams gm_depth_index
-#' @param weighted logical; whether raster values are used as weights.
+#' @param weighted logical, default `TRUE`. Unlike every other index in
+#'   this package, `rast`'s own cell values (a per-cell DENSITY, same
+#'   convention as `gm_depth_index()`'s own `weighted` doc) aren't just a
+#'   ring-sorting/mean-weighting factor here - they also set the geodesic
+#'   COST FIELD travelled through (`cost = 1/density`, so denser cells are
+#'   cheaper to cross), making the observed depth field itself, not just
+#'   its reference, sensitive to `rast`'s values. See this function's own
+#'   details above for why that breaks the rearrangement-inequality
+#'   optimality proof the other weighted indices rely on.
 #' @param n_bins integer; number of bins used for weighted reference construction.
 #' @return list(index, W1, Wmax, area, n_valid_cells)
 #' @export
@@ -374,13 +382,13 @@ gm_geodesic_core_index <- function(rast, weighted = TRUE, n_bins = 100) {
         return(.early_return_na(prep, type = "chord", n_bnd = 0L))
     }
 
-    w <- .mass_raster(rast, prep$valid, weighted)
+    w <- .resolve_weight_raster(rast, prep$valid, weighted)
 
     # --- Observed weighted geodesic depth field ---
     depth <- .geodesic_depth_field(prep$valid, w, weighted)
 
     # --- Optimal concentric reference depth field ---
-    bins <- .adaptive_density_bins(prep$valid, w, n_bins)
+    bins <- .adaptive_density_bins(prep$valid, w / prep$cell_area, n_bins)
     ref <- .reference_disk_raster_weighted(prep$cell_area, bins$density, bins$count)
     ref_depth <- .geodesic_depth_field(ref$valid, ref$weight, weighted)
 

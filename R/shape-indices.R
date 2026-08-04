@@ -8,7 +8,7 @@
 ## NO SHARED-MESH OPTIMISATION - unlike shapeindices' own wrapper (which
 ## triangulates once and reuses that CDT mesh across every requested
 ## index, a genuinely expensive shared cost), gridmorph has no analogous
-## expensive shared setup: `.valid_cells()`/`.mass_raster()` are cheap
+## expensive shared setup: `.valid_cells()`/`.resolve_weight_raster()` are cheap
 ## per-call raster derivations, not worth hoisting out. What IS worth
 ## doing once, not once per requested index: the planar-CRS, negative-
 ## value, and categorical-weighted checks - calling all sixteen index

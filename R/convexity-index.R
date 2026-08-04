@@ -55,7 +55,7 @@ gm_convexity_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL) 
     .check_planar_crs(rast, "gm_convexity_index")
     .check_negative_values(rast, "gm_convexity_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
     area <- n_valid * cell_area

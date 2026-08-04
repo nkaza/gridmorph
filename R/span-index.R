@@ -201,7 +201,7 @@ gm_span_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL, n_bin
     .check_planar_crs(rast, "gm_span_index")
     .check_negative_values(rast, "gm_span_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
     area <- n_valid * cell_area
@@ -221,7 +221,7 @@ gm_span_index <- function(rast, weighted = TRUE, size = 3000, seed = NULL, n_bin
 
     D <- mean(sqrt((x1[, 1] - x2[, 1])^2 + (x1[, 2] - x2[, 2])^2))
 
-    bins <- .adaptive_density_bins(valid, w, n_bins)
+    bins <- .adaptive_density_bins(valid, w / cell_area, n_bins)
     D_ref <- if (length(bins$density) == 1) {
         # a spatially-constant density (includes weighted = FALSE)
         # collapses to one ring covering the whole shape - that IS the

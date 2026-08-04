@@ -17,19 +17,28 @@ a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
 missing data) rather than genuinely intended as excluded shape.}
 
 \item{weighted}{logical, default \code{TRUE}. When \code{TRUE}, \code{rast}'s own cell
-values are used as the density/mass throughout. When \code{FALSE}, every
-valid cell is treated as equally massed regardless of \code{rast}'s actual
-values - exactly reproducing the plain (unweighted) index even if
-\code{rast} is itself a continuous raster. If \code{rast} is a CATEGORICAL
-raster (\code{terra::is.factor(rast)} is \code{TRUE} - e.g. a land-use
-classification with an attached levels table) and \code{weighted = TRUE},
-the category CODE NUMBERS themselves get used as mass, which is
-rarely the intended comparison (a class coded \code{3} outweighs one coded
-\code{1} for no meaningful reason) - a warning is issued but the
-computation still proceeds on the literal codes, since \code{weighted = TRUE} was explicitly requested; pass \code{weighted = FALSE} for
-categorical rasters unless the codes really are meant as magnitudes.
-This check never fires on non-categorical (including plain binary
-0/1) rasters, so \code{weighted = TRUE} is always safe there.}
+values are used as a per-cell DENSITY (mass = value * cell_area, the
+same convention \code{gm_moment_of_inertia_index()}'s own \code{rho} uses
+throughout this package) - NOT a raw per-cell count/total; a raster
+holding raw counts should be converted to density (divide by cell
+area) before being passed in, the same way \code{shapeindices}' own
+\code{weights} argument (a raw, already-extensive column like a
+population count) gets divided by each row's own area internally
+before use - see that package's \code{constrained_mesh()} for the
+parallel vector-side convention. When \code{FALSE}, every valid cell is
+treated as equally massed regardless of \code{rast}'s actual values -
+exactly reproducing the plain (unweighted) index even if \code{rast} is
+itself a continuous raster. If \code{rast} is a CATEGORICAL raster
+(\code{terra::is.factor(rast)} is \code{TRUE} - e.g. a land-use classification
+with an attached levels table) and \code{weighted = TRUE}, the category
+CODE NUMBERS themselves get used as the density, which is rarely the
+intended comparison (a class coded \code{3} outweighs one coded \code{1} for
+no meaningful reason) - a warning is issued but the computation
+still proceeds on the literal codes, since \code{weighted = TRUE} was
+explicitly requested; pass \code{weighted = FALSE} for categorical
+rasters unless the codes really are meant as magnitudes. This check
+never fires on non-categorical (including plain binary 0/1) rasters,
+so \code{weighted = TRUE} is always safe there.}
 
 \item{size}{number of points to sample (paired up consecutively into
 \code{size \%/\% 2} point pairs) - matches \code{terra::spatSample()}'s own

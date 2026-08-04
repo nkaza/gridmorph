@@ -11,10 +11,16 @@ treating a whole shape - however many disjoint patches or holes it has -
 as one combined shape, the same way \code{shapeindices} treats a
 MULTIPOLYGON. The shape itself is derived directly from the raster's own
 values (non-\code{NA}, non-zero cells); a \code{weighted} argument on every index
-controls whether those values are also used as a density/mass field
-(\code{TRUE}, default) or ignored beyond defining the shape (\code{FALSE}). Also
-exposes morphological operators (erosion, dilation, opening, closing,
-top-hat, bottom-hat) directly on \code{terra} SpatRaster objects.
+controls whether those values are also used as a per-cell DENSITY field
+(\code{TRUE}, default; each cell's own mass is \code{value * cell_area}) or
+ignored beyond defining the shape (\code{FALSE}). This differs from
+\code{shapeindices}' own \code{weights} argument, which takes a raw, already-
+extensive per-row total (e.g. a population count) rather than a
+density - a raster cell has no natural "share of a polygon total" the
+way an \code{sf} row does, so a raster's own weighted indices need the
+caller to have already divided by area. Also exposes morphological
+operators (erosion, dilation, opening, closing, top-hat, bottom-hat)
+directly on \code{terra} SpatRaster objects.
 }
 \section{Planar rasters only}{
 Every index in this package assumes \code{rast} uses PLANAR (projected)

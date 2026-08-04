@@ -26,7 +26,7 @@
 ## threshold); only the final rho*(S^2-S_prev^2)/(2pi) formula stays
 ## separate from depth's rho*mean_r construction, since the two indices do
 ## different things with the same rings. ALWAYS the "weighted" formula,
-## `weighted = FALSE` included (see `.mass_raster()`, R/utils.R): a
+## `weighted = FALSE` included (see `.resolve_weight_raster()`, R/utils.R): a
 ## constant-1 density collapses this ring construction to `area^2/(2*pi)`
 ## exactly (single degenerate ring: S = area, S_prev = 0, so
 ## `J_ref = 1*(area^2 - 0)/(2*pi)`), so there's no separate closed-form
@@ -52,7 +52,7 @@
 #' cell_area` - normalised mass divided by area, the direct raster
 #' analogue of the vector package's own `rho <- w/tri_area` with
 #' `w <- .normalize_weight(weight)`. `w` is always a concrete raster here
-#' (either `rast` itself or a constant-1 stand-in - see `.mass_raster()`),
+#' (either `rast` itself or a constant-1 stand-in - see `.resolve_weight_raster()`),
 #' never `NULL`, so there is only ever this one code path.
 #'
 #' A REAL BUG lived here before this was unified, worth recording: Ixx/Iyy/Ixy
@@ -130,7 +130,7 @@ gm_moment_of_inertia_index <- function(rast, weighted = TRUE, n_bins = 1000) {
     .check_planar_crs(rast, "gm_moment_of_inertia_index")
     .check_negative_values(rast, "gm_moment_of_inertia_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
     area <- n_valid * cell_area
@@ -170,7 +170,7 @@ gm_moment_isotropy_index <- function(rast, weighted = TRUE) {
     .check_planar_crs(rast, "gm_moment_isotropy_index")
     .check_negative_values(rast, "gm_moment_isotropy_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
 
@@ -209,7 +209,7 @@ gm_directional_balance_index <- function(rast, weighted = TRUE) {
     .check_planar_crs(rast, "gm_directional_balance_index")
     .check_negative_values(rast, "gm_directional_balance_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
 
     if (n_valid == 0) {

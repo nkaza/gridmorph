@@ -6,7 +6,7 @@
 ## greater than 0 - NA, 0, and negative values are all holes alike.
 ## `weighted` then controls each valid cell's mass: `rast`'s own values
 ## when TRUE, a constant 1 when FALSE (an exact, not approximate,
-## reproduction of the old unweighted convention - see `.mass_raster()`).
+## reproduction of the old unweighted convention - see `.resolve_weight_raster()`).
 ##
 ## PLANAR CRS REQUIRED: this package's point-based geometry (line-
 ## crossing tests, pairwise distances, moment tensors, circle fitting)
@@ -172,17 +172,20 @@
 }
 
 #' Warns (does not error) when `weighted = TRUE` is requested on a
-#' categorical raster: its category code numbers would be used as mass
-#' directly, which is rarely the intended comparison.
+#' categorical raster: its category code numbers would be used as the
+#' weight value directly (a density for most indices, a friction-surface
+#' cost for `gm_geodesic_core_index()` - the generic term "weight" is used
+#' here since this warning is shared across both roles), which is rarely
+#' the intended comparison.
 #' @param rast terra SpatRaster
 #' @return invisible `NULL`
 #' @noRd
 .warn_categorical_weighted <- function(rast) {
     warning("`rast` is a categorical raster (terra::is.factor(rast) is TRUE) and weighted = TRUE: ",
-        "its category CODE NUMBERS will be used as mass/density directly, not just its footprint. ",
+        "its category CODE NUMBERS will be used as the weight value directly, not just its footprint. ",
         "This is rarely the intended comparison for categorical data - pass weighted = FALSE to use ",
         "only where rast is nonzero/non-NA, ignoring the category codes themselves. Proceeding with ",
-        "the codes as mass, since weighted = TRUE was explicitly requested.",
+        "the codes as weight, since weighted = TRUE was explicitly requested.",
         call. = FALSE
     )
     invisible(NULL)
@@ -201,19 +204,23 @@
     })
 }
 
-#' The per-cell mass/density every index computes over: `rast`'s own
-#' values when `weighted = TRUE`, or a constant 1 over every valid cell
-#' when `FALSE` (an exact reproduction of the old unweighted convention).
-#' `is.factor()` is used (rather than a value-distribution heuristic) to
-#' detect categorical input, so it never false-positives on legitimately
-#' discrete weighted data (e.g. population counts) that just has few
-#' distinct values.
+#' The per-cell DENSITY every index computes over: `rast`'s own values
+#' when `weighted = TRUE` (each cell's own mass is `value * cell_area`),
+#' or a constant 1 over every valid cell when `FALSE` (an exact
+#' reproduction of the old unweighted convention). `is.factor()` is used
+#' (rather than a value-distribution heuristic) to detect categorical
+#' input, so it never false-positives on legitimately discrete weighted
+#' data (e.g. a per-cell density that happens to take only a few distinct
+#' values) that just has few distinct values. NOTE: a raster holding a raw
+#' per-cell COUNT (not yet divided by cell area) should be converted
+#' before being passed as `rast` here - see `gm_depth_index()`'s own
+#' `@param weighted` doc for the cross-package convention this matches.
 #' @param rast terra SpatRaster, the exported function's own primary input
 #' @param valid logical terra SpatRaster, `.valid_cells(rast)`
 #' @param weighted logical
 #' @return terra SpatRaster
 #' @noRd
-.mass_raster <- function(rast, valid, weighted) {
+.resolve_weight_raster <- function(rast, valid, weighted) {
     if (!weighted) {
         return(terra::ifel(valid, 1, NA))
     }
@@ -262,6 +269,23 @@
     list(mode = "binned", r_idx = r_idx, rng = rng, bin_width = bin_width, n_valid = n_valid)
 }
 
+#' `density_raster` must be a genuine per-unit-area quantity (`w /
+#' cell_area`), not the raw `.resolve_weight_raster()` output - every caller (depth,
+#' span, radial-concentration, geodesic span/core) now divides by
+#' `cell_area` before calling this, matching `gm_moment_of_inertia_index()`'s
+#' own `.density_raster()`. Previously five of the six callers passed raw
+#' weight directly, mislabeled as "density" here and in `.bin_index_raster()`
+#' - dimensionally wrong, but numerically invisible today because every
+#' cell in a gridmorph raster shares one global `cell_area`: ring SIZE is
+#' built from cell count alone (never from this argument), and every place
+#' this argument enters a formula is a normalized ratio/weighted-mean, so a
+#' uniform rescale (raw weight vs. true density differ only by the same
+#' constant `cell_area` for every cell) cancels out. `gm_moment_of_inertia_index()`
+#' already suffered this exact bug for real once (see `.density_raster()`'s
+#' own header, `R/moment-indices.R`) before J_ref and Ixx/Iyy/Ixy were
+#' unified onto one correctly-scaled density - fixed here for consistency
+#' and to remove the latent risk if `cell_area` ever stops being uniform
+#' (e.g. a warped/geographic grid), not because of an observed numeric bug.
 #' @param valid logical terra SpatRaster (TRUE = inside the shape)
 #' @param density_raster terra SpatRaster, the same per-cell density
 #'   quantity the caller's own moment/reference formula uses. Need not

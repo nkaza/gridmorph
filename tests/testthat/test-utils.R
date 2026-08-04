@@ -8,34 +8,34 @@ test_that(".valid_cells errors on non-SpatRaster input", {
     expect_error(.valid_cells(1:5), "SpatRaster")
 })
 
-test_that(".mass_raster returns rast itself when weighted, a constant when not", {
+test_that(".resolve_weight_raster returns rast itself when weighted, a constant when not", {
     rast <- terra::rast(nrows = 1, ncols = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 1, crs = "local")
     terra::values(rast) <- c(3, 7, 0, NA)
     valid <- .valid_cells(rast)
 
-    w_true <- .mass_raster(rast, valid, weighted = TRUE)
+    w_true <- .resolve_weight_raster(rast, valid, weighted = TRUE)
     expect_equal(as.vector(terra::values(w_true)), c(3, 7, 0, NA))
 
-    w_false <- .mass_raster(rast, valid, weighted = FALSE)
+    w_false <- .resolve_weight_raster(rast, valid, weighted = FALSE)
     expect_equal(as.vector(terra::values(w_false))[c(1, 2)], c(1, 1))
     expect_true(all(is.na(as.vector(terra::values(w_false))[c(3, 4)])))
 })
 
-test_that(".mass_raster warns on a categorical raster with weighted = TRUE, not with weighted = FALSE", {
+test_that(".resolve_weight_raster warns on a categorical raster with weighted = TRUE, not with weighted = FALSE", {
     rast <- terra::rast(nrows = 1, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 1, crs = "local")
     terra::values(rast) <- c(1, 3, 0)
     levels(rast) <- data.frame(id = c(0, 1, 3), category = c("bg", "classA", "classB"))
     valid <- .valid_cells(rast)
 
-    expect_warning(.mass_raster(rast, valid, weighted = TRUE), "categorical")
-    expect_no_warning(.mass_raster(rast, valid, weighted = FALSE))
+    expect_warning(.resolve_weight_raster(rast, valid, weighted = TRUE), "categorical")
+    expect_no_warning(.resolve_weight_raster(rast, valid, weighted = FALSE))
 })
 
-test_that(".mass_raster does not warn on a plain numeric raster, even with few distinct integer values", {
+test_that(".resolve_weight_raster does not warn on a plain numeric raster, even with few distinct integer values", {
     rast <- terra::rast(nrows = 1, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 1, crs = "local")
     terra::values(rast) <- c(1, 3, 0) # same values as above, but NOT marked categorical via levels<-
     valid <- .valid_cells(rast)
-    expect_no_warning(.mass_raster(rast, valid, weighted = TRUE))
+    expect_no_warning(.resolve_weight_raster(rast, valid, weighted = TRUE))
 })
 
 test_that(".sample_valid_points draws WITH replacement (a genuine i.i.d. requirement)", {

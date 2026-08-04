@@ -16,7 +16,15 @@ error, and it's excluded exactly like \code{0}/\code{NA} either way) since it's
 a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
 missing data) rather than genuinely intended as excluded shape.}
 
-\item{weighted}{logical; whether raster values are used as weights.}
+\item{weighted}{logical, default \code{TRUE}. Unlike every other index in
+this package, \code{rast}'s own cell values (a per-cell DENSITY, same
+convention as \code{gm_depth_index()}'s own \code{weighted} doc) aren't just a
+ring-sorting/mean-weighting factor here - they also set the geodesic
+COST FIELD travelled through (\code{cost = 1/density}, so denser cells are
+cheaper to cross), making the observed depth field itself, not just
+its reference, sensitive to \code{rast}'s values. See this function's own
+details above for why that breaks the rearrangement-inequality
+optimality proof the other weighted indices rely on.}
 
 \item{n_bins}{integer; number of bins used for weighted reference construction.}
 }

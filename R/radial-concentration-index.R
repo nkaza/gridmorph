@@ -106,7 +106,7 @@ gm_radial_concentration_index <- function(rast, weighted = TRUE, size = 3000, se
     .check_planar_crs(rast, "gm_radial_concentration_index")
     .check_negative_values(rast, "gm_radial_concentration_index")
     valid <- .valid_cells(rast)
-    w <- .mass_raster(rast, valid, weighted)
+    w <- .resolve_weight_raster(rast, valid, weighted)
     n_valid <- as.numeric(terra::global(valid, "sum", na.rm = TRUE)[1, 1])
     cell_area <- prod(terra::res(rast))
     area <- n_valid * cell_area
@@ -125,7 +125,7 @@ gm_radial_concentration_index <- function(rast, weighted = TRUE, size = 3000, se
     pts <- .sample_valid_points(valid, w, size)
     gm <- .geometric_median(pts)
 
-    bins <- .adaptive_density_bins(valid, w, n_bins)
+    bins <- .adaptive_density_bins(valid, w / cell_area, n_bins)
     D1_ref <- .annulus_reference_D1_raster(cell_area, bins$density, bins$count)
 
     list(
