@@ -134,22 +134,31 @@ r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 4
 terra::values(r) <- 0
 r[10:30, 10:30] <- 1
 gm_shape_indices(r, size = 1000, seed = 1)
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
 #> Warning: `size` (1000) exceeds the number of boundary cells (80); sampling all 80 instead.
 #>                depth    moment_of_inertia      moment_isotropy 
-#>            0.9340579            0.9571000            1.0000000 
+#>            0.9340579            0.9549297            1.0000000 
 #>  directional_balance            convexity                 span 
-#>            0.9977324            1.0000000            0.9754981 
+#>            0.9977324            1.0000000            0.9925430 
 #> radial_concentration           hull_ratio        polsby_popper 
-#>            0.9957273            1.0000000            0.8989195 
+#>            0.9883479            1.0000000            0.8989195 
 #>   width_length_ratio                reock               detour 
 #>            1.0000000            0.6979405            0.9150637 
 #>             exchange        geodesic_span       geodesic_chord 
-#>            0.9092971            0.9788181            0.9733866 
+#>            0.9092971            0.9737567            0.9733866 
 #>        geodesic_core 
 #>            0.9186095 
 
 # a subset
 gm_shape_indices(r, which = c("hull_ratio", "polsby_popper", "reock"))
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
+#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
 #>    hull_ratio polsby_popper         reock 
 #>     1.0000000     0.8989195     0.6979405 
 ```

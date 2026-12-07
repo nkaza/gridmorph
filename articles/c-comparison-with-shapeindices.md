@@ -90,7 +90,7 @@ knitr::kable(format = "html", t(convergence), digits = 3, row.names = TRUE)
 | n_cells_per_side  |  25.000 |   50.000 |  100.000 |   200.000 |
 | n_valid_cells     | 260.000 | 1046.000 | 4193.000 | 16834.000 |
 | depth             |   0.763 |    0.728 |    0.702 |     0.696 |
-| moment_of_inertia |   0.806 |    0.814 |    0.815 |     0.816 |
+| moment_of_inertia |   0.804 |    0.814 |    0.815 |     0.816 |
 | hull_ratio        |   0.802 |    0.827 |    0.825 |     0.828 |
 | polsby_popper     |   0.612 |    0.579 |    0.552 |     0.547 |
 
@@ -209,8 +209,8 @@ data.frame(
 ```
 
                     package elapsed_seconds
-    1 shapeindices (vector)           0.649
-    2    gridmorph (raster)           9.977
+    1 shapeindices (vector)           0.520
+    2    gridmorph (raster)           8.047
 
 Both are relatively fast at this scale. The `gridmorph` time is largely
 driven by the `geodesic` indices, which are not (yet) in the
@@ -240,7 +240,7 @@ t_full <- system.time(gm_full <- gm_shape_indices(r_nc, size = 500, seed = 1))
 t_full[["elapsed"]]
 ```
 
-    [1] 1.924
+    [1] 1.526
 
 All indices, in roughly a second - not because `gridmorph`’s own math is
 cheaper per-unit, but because it never had an `O(n^2)` mode to fall into

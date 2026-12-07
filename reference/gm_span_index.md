@@ -88,5 +88,5 @@ r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 4
 terra::values(r) <- 0
 r[10:30, 10:30] <- 1
 gm_span_index(r, size = 2000, seed = 1)$index
-#> [1] 0.9833546
+#> [1] 1.00234
 ```
