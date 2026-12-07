@@ -290,22 +290,22 @@ knitr::kable(format = "html", round(all_results, 3))
 
 |                      |  disk | pinwheel | dumbbell |  ring |     L | patchy |
 |:---------------------|------:|---------:|---------:|------:|------:|-------:|
-| depth                | 1.001 |    0.408 |    0.665 | 0.425 | 0.675 |  0.409 |
-| moment_of_inertia    | 1.000 |    0.526 |    0.411 | 0.523 | 0.688 |  0.289 |
-| moment_isotropy      | 1.000 |    1.000 |    0.093 | 1.000 | 0.400 |  0.667 |
-| directional_balance  | 1.000 |    0.999 |    0.999 | 1.000 | 0.926 |  0.840 |
-| convexity            | 1.000 |    0.794 |    0.884 | 0.680 | 0.961 |  0.557 |
-| span                 | 0.945 |    0.764 |    0.694 | 0.714 | 0.871 |  0.566 |
-| radial_concentration | 1.013 |    0.752 |    0.680 | 0.710 | 0.889 |  0.601 |
-| hull_ratio           | 0.968 |    0.478 |    0.710 | 0.666 | 0.803 |  0.370 |
-| polsby_popper        | 0.978 |    0.160 |    0.465 | 0.280 | 0.593 |  0.117 |
-| width_length_ratio   | 1.000 |    1.000 |    0.407 | 1.000 | 1.000 |  0.881 |
-| reock                | 0.996 |    0.345 |    0.354 | 0.687 | 0.447 |  0.278 |
-| detour               | 0.997 |    0.641 |    0.747 | 0.828 | 0.806 |  0.582 |
-| exchange             | 0.993 |    0.591 |    0.438 | 0.550 | 0.726 |  0.315 |
+| depth                | 1.001 |    0.408 |    0.665 | 0.425 | 0.675 |  0.413 |
+| moment_of_inertia    | 1.000 |    0.526 |    0.411 | 0.523 | 0.688 |  0.179 |
+| moment_isotropy      | 1.000 |    1.000 |    0.093 | 1.000 | 0.400 |  0.351 |
+| directional_balance  | 1.000 |    0.999 |    0.999 | 1.000 | 0.926 |  0.899 |
+| convexity            | 1.000 |    0.794 |    0.884 | 0.680 | 0.961 |  0.554 |
+| span                 | 0.945 |    0.764 |    0.694 | 0.714 | 0.871 |  0.434 |
+| radial_concentration | 1.013 |    0.752 |    0.680 | 0.710 | 0.889 |  0.417 |
+| hull_ratio           | 0.968 |    0.478 |    0.710 | 0.666 | 0.803 |  0.312 |
+| polsby_popper        | 0.978 |    0.160 |    0.465 | 0.280 | 0.593 |  0.115 |
+| width_length_ratio   | 1.000 |    1.000 |    0.407 | 1.000 | 1.000 |  0.689 |
+| reock                | 0.996 |    0.345 |    0.354 | 0.687 | 0.447 |  0.184 |
+| detour               | 0.997 |    0.641 |    0.747 | 0.828 | 0.806 |  0.494 |
+| exchange             | 0.993 |    0.591 |    0.438 | 0.550 | 0.726 |  0.140 |
 | geodesic_span        | 0.999 |    0.617 |    0.681 | 0.666 | 0.868 |     NA |
 | geodesic_chord       | 0.996 |    0.774 |    0.843 | 0.877 | 0.913 |     NA |
-| geodesic_core        | 0.997 |    0.253 |    0.578 | 0.299 | 0.628 |  0.228 |
+| geodesic_core        | 0.997 |    0.253 |    0.578 | 0.299 | 0.628 |  0.239 |
 
 A few things worth noticing in that table. **Pinwheel vs. dumbbell** is
 the clearest illustration that `moment_isotropy` and `convexity` measure
@@ -360,7 +360,7 @@ p <- terra::patches(shapes$patchy, directions = 8, zeroAsNA = TRUE)
 terra::global(p, "max", na.rm = TRUE)[[1]] # number of disjoint pieces
 ```
 
-    [1] 7
+    [1] 10
 
 Due to this representational convenience, many of the indices
 automatically deal with multiple parts and holes treating them
@@ -429,12 +429,12 @@ knitr::kable(format = "html", scaling, caption = paste0("Seconds for all ", nrow
 
 | patches | gridmorph | shapeindices (Monte Carlo) |
 |--------:|----------:|---------------------------:|
-|       2 |      1.39 |                       1.30 |
-|       5 |      1.28 |                       1.59 |
-|      10 |      1.25 |                       1.78 |
-|      20 |      1.22 |                       2.08 |
-|      40 |      1.26 |                       2.59 |
-|      80 |      1.26 |                       3.22 |
+|       2 |      1.35 |                       1.28 |
+|       5 |      1.25 |                       1.57 |
+|      10 |      1.24 |                       1.73 |
+|      20 |      1.21 |                       2.22 |
+|      40 |      1.23 |                       2.70 |
+|      80 |      1.23 |                       3.37 |
 
 Seconds for all 16 gridmorph indices vs. all thirteen shapeindices
 indices, same shapes, increasing patch count at roughly fixed total
@@ -468,8 +468,8 @@ knitr::kable(format = "html", deterministic, caption = "shapeindices' own determ
 | patches | n_triangles | seconds |
 |--------:|------------:|--------:|
 |       2 |         264 |    0.35 |
-|      10 |         516 |    0.69 |
-|      40 |        1036 |    1.69 |
+|      10 |         516 |    0.74 |
+|      40 |        1036 |    1.71 |
 
 shapeindices' own deterministic (exhaustive) convexity_index() mode,
 same patchy shapes. {.table .caption-top}

@@ -134,12 +134,6 @@ r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 4
 terra::values(r) <- 0
 r[10:30, 10:30] <- 1
 gm_shape_indices(r, size = 1000, seed = 1)
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
 #> Warning: `size` (1000) exceeds the number of boundary cells (80); sampling all 80 instead.
 #>                depth    moment_of_inertia      moment_isotropy 
 #>            0.9340579            0.9549297            1.0000000 
@@ -156,9 +150,6 @@ gm_shape_indices(r, size = 1000, seed = 1)
 
 # a subset
 gm_shape_indices(r, which = c("hull_ratio", "polsby_popper", "reock"))
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
 #>    hull_ratio polsby_popper         reock 
 #>     1.0000000     0.8989195     0.6979405 
 ```

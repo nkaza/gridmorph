@@ -209,8 +209,8 @@ data.frame(
 ```
 
                     package elapsed_seconds
-    1 shapeindices (vector)           0.520
-    2    gridmorph (raster)           8.047
+    1 shapeindices (vector)           0.492
+    2    gridmorph (raster)           7.702
 
 Both are relatively fast at this scale. The `gridmorph` time is largely
 driven by the `geodesic` indices, which are not (yet) in the
@@ -240,7 +240,7 @@ t_full <- system.time(gm_full <- gm_shape_indices(r_nc, size = 500, seed = 1))
 t_full[["elapsed"]]
 ```
 
-    [1] 1.526
+    [1] 1.413
 
 All indices, in roughly a second - not because `gridmorph`’s own math is
 cheaper per-unit, but because it never had an `O(n^2)` mode to fall into

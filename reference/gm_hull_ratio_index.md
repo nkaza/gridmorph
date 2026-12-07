@@ -35,6 +35,5 @@ r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40, ymin = 0, ymax = 4
 terra::values(r) <- 0
 r[10:30, 10:30] <- 1
 gm_hull_ratio_index(r)$index
-#> Warning: [convHull] method is deprecated, please use 'hull(type='convex')'
 #> [1] 1
 ```
