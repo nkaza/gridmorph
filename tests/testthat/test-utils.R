@@ -48,8 +48,10 @@ test_that(".sample_valid_points draws WITH replacement (a genuine i.i.d. require
     # is WITH replacement, not without - the defining i.i.d. requirement
     pts <- .sample_valid_points(valid, w, size = 500)
     expect_equal(nrow(pts), 500)
-    expect_lt(nrow(unique(pts)), 500) # necessarily some repeats
-    expect_equal(nrow(unique(pts)), 9) # every valid cell gets drawn at least once
+    cells <- terra::cellFromXY(r, pts)
+    expect_lt(length(unique(cells)), 500) # necessarily some repeats
+    expect_equal(length(unique(cells)), 9) # every valid cell gets drawn at least once
+    expect_true(all(terra::values(valid)[cells])) # jittered points stay inside their cell
 })
 
 test_that(".sample_valid_points's empirical frequencies match the target weight distribution", {
@@ -64,7 +66,7 @@ test_that(".sample_valid_points's empirical frequencies match the target weight 
 
     set.seed(1)
     pts <- .sample_valid_points(valid, w, size = 50000)
-    key <- paste(pts[, 1], pts[, 2])
+    key <- terra::cellFromXY(r, pts)
     prop <- table(key) / nrow(pts)
     # the heavy cell should sit at ~10/18 = 0.5556; every other cell at ~1/18 = 0.0556
     expect_equal(unname(max(prop)), 10 / 18, tolerance = 0.02)
@@ -195,4 +197,45 @@ test_that("consecutive pairs formed from the sample show no spurious within-pair
     # default n_bins = 1000 (light binning) for the same raster
     expect_lt(abs(check_pair_independence(valid, w, size = 20000, n_bins = 1000)), 0.03)
     expect_lt(abs(check_pair_independence(valid, w, size = 20000, n_bins = 20)), 0.03)
+})
+
+test_that(".sample_valid_points returns exactly `size` points on a sparse raster", {
+    # regression: terra::spatSample(method = "random", na.rm = TRUE) returned
+    # far fewer points than requested when valid cells are a small fraction
+    # of the extent (38 of 1000 at 0.7%), crashing gm_convexity_index()
+    set.seed(1)
+    r <- terra::rast(nrows = 800, ncols = 800, xmin = 0, xmax = 800, ymin = 0, ymax = 800, crs = "local")
+    terra::values(r) <- 0
+    r[sample(terra::ncell(r), 4500)] <- 1 # constant weight, "degenerate" mode
+    valid <- .valid_cells(r)
+    pts <- .sample_valid_points(valid, r, 1000)
+    expect_equal(nrow(pts), 1000)
+    expect_true(all(terra::values(valid)[terra::cellFromXY(r, pts)]))
+
+    w <- r
+    w[w > 0] <- stats::runif(4500, 1, 100) # varying weight, "binned" mode
+    pts_w <- .sample_valid_points(valid, w, 1000)
+    expect_equal(nrow(pts_w), 1000)
+    expect_true(all(terra::values(valid)[terra::cellFromXY(r, pts_w)]))
+})
+
+test_that("points are uniform within cells, so tiny shapes give finite indices near 1", {
+    # regression: cell-centre points made a one-cell shape a single point
+    # (span Inf, radial concentration ~1e8), a two-cell shape's moment of
+    # inertia 4/pi, and hull_ratio > 1 from a geodesic hull area
+    r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 1000, ymin = 0, ymax = 1000, crs = "ESRI:54009")
+    terra::values(r) <- 0
+    r[45] <- 1
+    res <- gm_shape_indices(r, which = c("span", "radial_concentration", "moment_of_inertia", "hull_ratio"), size = 4000, seed = 1)
+    # unit square vs equal-area disk: span 0.9054/0.5214*... ~ 0.980,
+    # radial 0.3761/0.3826 ~ 0.983, moment of inertia 3/pi ~ 0.955
+    expect_equal(unname(res["span"]), 0.980, tolerance = 0.03)
+    expect_equal(unname(res["radial_concentration"]), 0.983, tolerance = 0.03)
+    expect_equal(unname(res["moment_of_inertia"]), 3 / pi, tolerance = 1e-8)
+    expect_equal(unname(res["hull_ratio"]), 1, tolerance = 1e-8)
+
+    r[46] <- 1
+    res2 <- gm_shape_indices(r, which = c("moment_of_inertia", "hull_ratio"))
+    expect_lte(res2[["moment_of_inertia"]], 1)
+    expect_equal(unname(res2["hull_ratio"]), 1, tolerance = 1e-8)
 })

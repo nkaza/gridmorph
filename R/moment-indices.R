@@ -95,6 +95,15 @@
     Iyy <- cell_area * as.numeric(terra::global(rho * xr^2, "sum", na.rm = TRUE)[1, 1])
     Ixy <- cell_area * as.numeric(terra::global(rho * xr * yr, "sum", na.rm = TRUE)[1, 1])
 
+    # each cell is a uniform rectangle, not a point mass at its centre:
+    # add its own second moment about its centre (parallel-axis theorem).
+    # Total mass is normalised to 1 (see .density_raster()), so this is
+    # exactly res^2/12 per axis. Without it a one-cell shape had J = 0
+    # (index NA) and a two-cell shape scored 4/pi > 1.
+    res <- terra::res(valid)
+    Ixx <- Ixx + res[2]^2 / 12
+    Iyy <- Iyy + res[1]^2 / 12
+
     list(Ixx = Ixx, Iyy = Iyy, Ixy = Ixy, J = Ixx + Iyy, G = G, rho = rho)
 }
 
@@ -181,8 +190,10 @@ gm_moment_isotropy_index <- function(rast, weighted = TRUE) {
 
     core <- .moment_tensor_raster(valid, w, cell_area)
     tr <- core$Ixx + core$Iyy
-    det <- core$Ixx * core$Iyy - core$Ixy^2
-    disc <- sqrt(max(tr^2 - 4 * det, 0))
+    # sqrt(tr^2 - 4 det) rewritten without the cancellation: for a
+    # near-isotropic shape tr^2 and 4 det agree to ~16 digits, and their
+    # rounded difference became an error of order 1e-8 in the index
+    disc <- sqrt((core$Ixx - core$Iyy)^2 + 4 * core$Ixy^2)
     lambda_max <- (tr + disc) / 2
     lambda_min <- (tr - disc) / 2
 

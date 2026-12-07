@@ -367,63 +367,112 @@
     )
 }
 
-#' Draws `size` points from valid cells, density-weighted proportional to
+#' Draws `size` points from the shape, density-weighted proportional to
 #' `weight`'s own value (uniform sampling falls out automatically when
 #' `weight` is spatially constant). Shared by `gm_convexity_index()`,
-#' `gm_span_index()`, `gm_radial_concentration_index()`.
+#' `gm_span_index()`, `gm_radial_concentration_index()`, and the
+#' geodesic indices.
+#'
+#' Each point is a uniform draw from INSIDE its chosen cell, not that
+#' cell's centre: the indices compare the shape against a continuous
+#' reference disk of the same area, so the shape must be treated as a
+#' continuous region too. Snapping to cell centres makes a one-cell shape
+#' a single point (mean pairwise distance 0, so `gm_span_index()` returned
+#' `Inf` and `gm_radial_concentration_index()` ~1e8) and biases every small
+#' shape towards looking more compact than its reference. Callers that
+#' need cells (the geodesic indices) recover them with
+#' `terra::cellFromXY()`, which the within-cell jitter leaves unchanged.
 #'
 #' `replace = TRUE` is load-bearing, not incidental: every one of these
 #' indices is a Monte Carlo estimate of an expectation over i.i.d. draws,
 #' and sampling without replacement would make each draw depend on every
 #' earlier one, silently breaking that justification.
 #'
-#' Two different `terra::spatSample()` backends are used depending on
-#' `.bin_index_raster()`'s mode, for a memory reason: `method = "random"`
-#' draws random cell indices directly and reads only those cells, cost
-#' scaling with `size`; `method = "weights"` materialises every valid
-#' cell into a data.frame first, cost scaling with `n_valid_cells`. A
-#' spatially-constant weight (`"degenerate"` mode) always uses
-#' `"random"`, since every valid cell is then equally likely regardless
-#' of raster size. Below `n_bins` valid cells (`"exact"` mode),
-#' `"weights"` is cheap regardless. Otherwise (`"binned"` mode),
-#' `.sample_from_bins()` handles the general large/varying-weight case.
+#' Cells are picked without `terra::spatSample()`, which on a sparse
+#' raster (valid cells a small fraction of the extent) silently returns
+#' FEWER points than requested with `method = "random", na.rm = TRUE`
+#' (e.g. 38 of 1000 at 0.7% coverage) - `gm_convexity_index()` then failed
+#' with "subscript out of bounds". Instead: `"exact"` mode (at most
+#' `n_bins` valid cells) enumerates the valid cells and draws among them
+#' directly; `"degenerate"` mode (spatially-constant weight) uses
+#' `.rejection_sample_cells()`, whose cost scales with `size` rather than
+#' the raster; `"binned"` mode uses `.sample_from_bins()`. Every path
+#' returns exactly `size` points.
 #' @param valid logical terra SpatRaster (TRUE = inside the shape)
 #' @param weight terra SpatRaster, the same raster the shape itself was
 #'   derived from - need not already be masked to `valid`, masked
 #'   internally
 #' @param size integer, number of points to draw
-#' @param n_bins integer, the exact/binned threshold bounding
-#'   `method = "weights"`'s own memory cost
+#' @param n_bins integer, the exact/binned threshold
 #' @return `size` x 2 numeric coordinate matrix, columns `x`, `y`
 #' @noRd
 .sample_valid_points <- function(valid, weight, size, n_bins = 1000) {
     b <- .bin_index_raster(valid, weight, n_bins)
 
-    if (b$mode == "degenerate") {
-        s <- valid |>
-            terra::ifel(1, NA) |>
-            terra::spatSample(size = size, method = "random", xy = TRUE, na.rm = TRUE, replace = TRUE, warn = FALSE)
-        return(as.matrix(s[, c("x", "y")]))
-    }
-    if (b$mode == "exact") {
-        s <- valid |>
-            terra::ifel(weight, NA) |>
-            terra::spatSample(size = size, method = "weights", xy = TRUE, na.rm = TRUE, replace = TRUE, warn = FALSE)
-        return(as.matrix(s[, c("x", "y")]))
-    }
-
-    .sample_from_bins(b, size)
+    cells <- switch(b$mode,
+        exact = {
+            ok <- as.vector(terra::cells(terra::ifel(valid, 1, NA)))
+            wv <- terra::extract(weight, ok)[[1]]
+            prob <- if (length(ok) > 1 && all(is.finite(wv)) && any(wv != wv[1])) wv else NULL
+            ok[sample.int(length(ok), size, replace = TRUE, prob = prob)]
+        },
+        degenerate = .rejection_sample_cells(valid, size, b$n_valid, target = 1),
+        binned = .sample_from_bins(b, size)
+    )
+    .jitter_in_cells(valid, cells)
 }
 
-#' Draws `size` points from a `"binned"` `.bin_index_raster()` result: one
+#' Uniform point inside each given cell (see `.sample_valid_points()`).
+#' @noRd
+.jitter_in_cells <- function(r, cells) {
+    xy <- terra::xyFromCell(r, cells)
+    res <- terra::res(r)
+    n <- length(cells)
+    xy[, 1] <- xy[, 1] + (stats::runif(n) - 0.5) * res[1]
+    xy[, 2] <- xy[, 2] + (stats::runif(n) - 0.5) * res[2]
+    colnames(xy) <- c("x", "y")
+    xy
+}
+
+#' Draws exactly `m` cells, uniformly with replacement, among the cells
+#' of `r` equal to `target`, by rejection sampling on random cell numbers
+#' (reads only the cells it draws, so cost scales with `m`, not with the
+#' raster). If `match_count` matching cells are too rare for that to
+#' succeed within a few rounds, falls back to enumerating them with
+#' `terra::cells()` (memory O(`match_count`), cheap precisely because
+#' rejection only fails when matches are few).
+#' @param r single-layer SpatRaster
+#' @param m number of cells to draw
+#' @param match_count number of cells of `r` equal to `target`
+#' @param target value to match
+#' @param safety_margin expected hits per wanted cell to aim for
+#' @param exp_ceiling upper bound on the oversampling factor
+#' @return integer vector of `m` cell numbers
+#' @noRd
+.rejection_sample_cells <- function(r, m, match_count, target, safety_margin = 3, exp_ceiling = 2000) {
+    if (m <= 0) {
+        return(integer(0))
+    }
+    n_grid <- terra::ncell(r)
+    exp_try <- min(exp_ceiling, max(5, ceiling(safety_margin * n_grid / match_count)))
+    hits <- integer(0)
+    for (round in 1:5) {
+        cnrs <- sample.int(n_grid, (m - length(hits)) * exp_try, replace = TRUE)
+        vals <- r[cnrs][[1]]
+        hits <- c(hits, cnrs[!is.na(vals) & vals == target])
+        if (length(hits) >= m) {
+            return(hits[seq_len(m)])
+        }
+        exp_try <- min(exp_try * 4, exp_ceiling)
+    }
+    pool <- terra::cells(r, target)[[1]]
+    c(hits, pool[sample.int(length(pool), m - length(hits), replace = TRUE)])
+}
+
+#' Draws `size` cells from a `"binned"` `.bin_index_raster()` result: one
 #' bin per point first (a cheap categorical draw over each bin's own
-#' total mass), then that point's actual coordinates via rejection
-#' sampling restricted to its own bin. `exp` (the oversampling headroom
-#' needed to reliably find enough non-NA cells) is derived per bin from
-#' that bin's own cell count, capped at `exp_ceiling`; a bin rarer than
-#' even that cap can reliably find falls back to `method = "weights"`
-#' restricted to just that bin, which is cheap precisely because a bin
-#' too rare for rejection sampling implies few member cells.
+#' total mass), then that point's actual cell via
+#' `.rejection_sample_cells()` restricted to its own bin.
 #'
 #' Results are assembled one bin at a time and then explicitly shuffled
 #' before returning - not cosmetic: `gm_convexity_index()`/
@@ -432,57 +481,23 @@
 #' runs would bias a mean-pairwise-distance estimate downward by pairing
 #' spatially-nearby points together too often.
 #' @param b a `"binned"`-mode `.bin_index_raster()` result
-#' @param size number of points to draw
-#' @param safety_margin expected hits per bin to aim for before
-#'   considering that bin's rejection sampling reliable
-#' @param exp_ceiling upper bound on the per-bin oversampling factor,
-#'   above which the `method = "weights"` fallback kicks in instead
-#' @return `size` x 2 numeric coordinate matrix, columns `x`, `y`
+#' @param size number of cells to draw
+#' @return integer vector of `size` cell numbers, shuffled
 #' @noRd
-.sample_from_bins <- function(b, size, safety_margin = 3, exp_ceiling = 2000) {
+.sample_from_bins <- function(b, size) {
     f <- terra::freq(b$r_idx)
     bin_value <- f$value
     bin_count <- f$count
     bin_mass <- (b$rng[1] + (bin_value + 0.5) * b$bin_width) * bin_count
     n_bin_actual <- length(bin_value)
-    n_grid_cells <- terra::ncell(b$r_idx)
 
     bin_draw <- sample.int(n_bin_actual, size, replace = TRUE, prob = bin_mass)
     needed <- tabulate(bin_draw, nbins = n_bin_actual)
 
-    # per-bin rejection sampling done directly here, rather than via
-    # terra::spatSample(method = "random"): that path hits a real terra
-    # bug (v[i, 1] drops to a bare vector when exactly one cell matches,
-    # crashing sample.int()) on a sparsely-populated bin
-    collected <- vector("list", n_bin_actual)
-    for (k in which(needed > 0)) {
-        m_k <- needed[k]
-        frac_k <- bin_count[k] / n_grid_cells
-        exp_k <- min(exp_ceiling, max(5, ceiling(safety_margin / frac_k)))
-
-        hits <- integer(0)
-        exp_try <- exp_k
-        for (round in 1:5) {
-            cnrs <- sample.int(n_grid_cells, m_k * exp_try, replace = TRUE)
-            vals <- b$r_idx[cnrs][[1]]
-            hits <- c(hits, cnrs[!is.na(vals) & vals == bin_value[k]])
-            if (length(hits) >= m_k) break
-            exp_try <- exp_try * 4
-        }
-        if (length(hits) < m_k) {
-            bin_mask <- terra::ifel(b$r_idx == bin_value[k], 1, NA)
-            top_up <- terra::spatSample(bin_mask,
-                size = m_k - length(hits), method = "weights",
-                xy = TRUE, na.rm = TRUE, replace = TRUE, warn = FALSE
-            )
-            hits <- c(hits, terra::cellFromXY(b$r_idx, as.matrix(top_up[, c("x", "y")])))
-        }
-        collected[[k]] <- hits[seq_len(m_k)]
-    }
-
-    all_cells <- unlist(collected)
-    xy <- terra::xyFromCell(b$r_idx, all_cells)
-    xy[sample.int(nrow(xy)), , drop = FALSE]
+    all_cells <- which(needed > 0) |>
+        purrr::map(\(k) .rejection_sample_cells(b$r_idx, needed[k], bin_count[k], bin_value[k])) |>
+        purrr::list_c()
+    all_cells[sample.int(length(all_cells))]
 }
 
 #' The largest Monte Carlo `size` considered safe to sample, given a

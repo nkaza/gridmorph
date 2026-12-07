@@ -326,7 +326,11 @@ gm_hull_ratio_index <- function(rast) {
     hull <- valid |>
         .valid_polygons() |>
         terra::convHull()
-    hull_area <- .muffle_crs_warnings(terra::expanse(hull))
+    # transform = FALSE: planar area, matching `area` (cell count x
+    # cell area). terra's default reprojects to lon/lat and returns the
+    # geodesic area, which differs from the planar one by up to ~1% even
+    # in an equal-area CRS (Mollweide) and pushed the index above 1
+    hull_area <- .muffle_crs_warnings(terra::expanse(hull, transform = FALSE))
     index <- if (hull_area > 0) area / hull_area else NA_real_
     list(index = index, area = area, hull_area = hull_area, hull = hull, n_valid_cells = as.integer(n_valid))
 }
