@@ -318,8 +318,12 @@
 #' used only to size a Monte Carlo sample ceiling, never to guarantee
 #' anything, so a wrong answer just makes the ceiling more/less
 #' conservative. Reads `/proc/meminfo`'s `MemAvailable` on Linux,
-#' `vm_stat`'s free pages on macOS; falls back to a fixed conservative
-#' constant everywhere else, including on parse failure.
+#' `vm_stat`'s free + inactive + speculative pages on macOS (the analogue
+#' of `MemAvailable`: macOS keeps "Pages free" deliberately small and
+#' hands inactive pages out on demand, so free pages alone swung between
+#' a few hundred MB and several GB with ordinary use and made the ceiling,
+#' and tests near it, flaky); falls back to a fixed conservative constant
+#' everywhere else, including on parse failure.
 #' @return numeric, estimated available memory in MB
 #' @noRd
 .available_memory_mb <- function() {
@@ -348,12 +352,11 @@
                     NA_real_
                 }
                 if (!is.finite(page_bytes) || page_bytes <= 0) page_bytes <- 4096
-                free_line <- grep("^Pages free:", vmstat, value = TRUE)
-                pages <- if (length(free_line) == 1) {
-                    as.numeric(regmatches(free_line, regexpr("[0-9]+", free_line)))
-                } else {
-                    NA_real_
+                count_pages <- function(label) {
+                    line <- grep(paste0("^Pages ", label, ":"), vmstat, value = TRUE)
+                    if (length(line) == 1) as.numeric(regmatches(line, regexpr("[0-9]+", line))) else NA_real_
                 }
+                pages <- sum(purrr::map_dbl(c("free", "inactive", "speculative"), count_pages), na.rm = TRUE)
                 if (is.finite(pages) && pages > 0) {
                     return(pages * page_bytes / 1024^2)
                 }

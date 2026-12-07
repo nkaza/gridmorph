@@ -134,7 +134,7 @@
 #' Minimum-area bounding rectangle of a convex point set, via rotating
 #' calipers over each hull edge's own orientation.
 #' @param pts an Nx2 matrix, a convex polygon's own vertices in order (as
-#'   returned by `terra::crds()` on a `terra::convHull()` result)
+#'   returned by `terra::crds()` on a `.convex_hull()` result)
 #' @return `list(width, length, corners)` - `corners` is a 4x2 matrix, the
 #'   rectangle's own corners in the same coordinate space as `pts`
 #' @noRd
@@ -173,6 +173,11 @@
 }
 
 ## -- shared raster-native geometry helpers ---------------------------------
+
+#' Convex hull of a SpatVector. terra deprecated `convHull()` in favour of
+#' `hull(type = "convex")` and warns on every `convHull()` call.
+#' @noRd
+.convex_hull <- function(x) terra::hull(x, type = "convex")
 
 #' The valid-cell footprint as ONE (possibly multi-part) polygon, dissolved
 #' across every valid cell - matches shapeindices' own union-before-hull
@@ -259,7 +264,7 @@
     ref_area <- as.numeric(terra::global(ref_valid, "sum", na.rm = TRUE)[1, 1]) * cell_area
     ref_hull <- ref_valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     ref_hull_perimeter <- .muffle_crs_warnings(terra::perim(ref_hull))
     (2 * sqrt(pi * ref_area)) / ref_hull_perimeter
 }
@@ -277,7 +282,7 @@
     ref_area <- as.numeric(terra::global(ref_valid, "sum", na.rm = TRUE)[1, 1]) * cell_area
     ref_hull <- ref_valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     ref_pts <- ref_hull |>
         terra::crds() |>
         unique()
@@ -325,7 +330,7 @@ gm_hull_ratio_index <- function(rast) {
 
     hull <- valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     # transform = FALSE: planar area, matching `area` (cell count x
     # cell area). terra's default reprojects to lon/lat and returns the
     # geodesic area, which differs from the planar one by up to ~1% even
@@ -393,7 +398,7 @@ gm_polsby_popper_index <- function(rast) {
 #' The shorter side of the shape's minimum-area bounding rectangle, at
 #' ANY rotation, over the longer side, in `(0, 1]`, `1` = that rectangle
 #' is a square. Found via rotating calipers over the shape's own convex
-#' hull (`terra::convHull()`) - deliberately not the raster's axis-aligned
+#' hull (`.convex_hull()`) - deliberately not the raster's axis-aligned
 #' extent: an axis-aligned box scores a shape's elongation relative to how
 #' it happens to be oriented on the grid, not relative to the shape
 #' itself, so rotating a shape in place, without changing it otherwise,
@@ -430,7 +435,7 @@ gm_width_length_ratio_index <- function(rast) {
 
     hull <- valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     pts <- hull |>
         terra::crds() |>
         unique()
@@ -491,7 +496,7 @@ gm_reock_index <- function(rast) {
 
     hull <- valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     pts <- hull |>
         terra::crds() |>
         unique()
@@ -515,7 +520,7 @@ gm_reock_index <- function(rast) {
 #' area. Angel, Parent & Civco (2010) introduce this to measure how hard a
 #' shape is to circumnavigate as an obstacle. The hull's own perimeter
 #' needs no marching-squares correction (unlike
-#' `gm_polsby_popper_index()`'s raw shape perimeter) - `terra::convHull()`'s
+#' `gm_polsby_popper_index()`'s raw shape perimeter) - `.convex_hull()`'s
 #' output is already a proper straight-edged polygon, not a raster-traced
 #' boundary.
 #'
@@ -559,7 +564,7 @@ gm_detour_index <- function(rast) {
 
     hull <- valid |>
         .valid_polygons() |>
-        terra::convHull()
+        .convex_hull()
     hull_perimeter <- .muffle_crs_warnings(terra::perim(hull))
     circle_perimeter <- 2 * sqrt(pi * area)
     raw <- if (hull_perimeter > 0) circle_perimeter / hull_perimeter else NA_real_
