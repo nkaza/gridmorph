@@ -520,10 +520,13 @@
 #' @noRd
 .safe_mc_size_ceiling <- function(valid, formula = c("point", "line", "geodesic"), bytes_per_unit = 64, mem_fraction = 0.2) {
     formula <- match.arg(formula)
+    # clamp before as.integer(): on hosts with > ~655 GB available the raw
+    # count exceeds .Machine$integer.max and as.integer() would return NA
+    as_count <- function(x) max(1L, as.integer(min(floor(x), .Machine$integer.max)))
     budget_bytes <- .available_memory_mb() * 1024^2 * mem_fraction
     max_units <- budget_bytes / bytes_per_unit
     if (formula == "point") {
-        return(max(1L, as.integer(floor(max_units))))
+        return(as_count(max_units))
     }
 
     if (formula == "geodesic") {
@@ -535,14 +538,14 @@
         n_cells <- terra::ncell(valid)
         geodesic_unit_bytes <- 2
         max_geo_units <- budget_bytes / geodesic_unit_bytes
-        return(max(1L, as.integer(floor(max_geo_units / n_cells))))
+        return(as_count(max_geo_units / n_cells))
     }
 
     # "line": each of size/2 lines needs ~diag_cells sub-points at raster
     # resolution; diag_cells (the raster's own extent) is a conservative
     # upper bound on any sampled line's length
     diag_cells <- sqrt(sum(dim(valid)[1:2]^2))
-    max(1L, as.integer(floor(2 * max_units / diag_cells)))
+    as_count(2 * max_units / diag_cells)
 }
 
 #' Hard-stops (does not silently clamp) if `size` exceeds the

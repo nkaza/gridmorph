@@ -239,3 +239,18 @@ test_that("points are uniform within cells, so tiny shapes give finite indices n
     expect_lte(res2[["moment_of_inertia"]], 1)
     expect_equal(unname(res2["hull_ratio"]), 1, tolerance = 1e-8)
 })
+
+test_that(".safe_mc_size_ceiling() stays finite on hosts with very large available memory", {
+    # ~1 TB available: the raw point ceiling exceeds .Machine$integer.max,
+    # which as.integer() used to turn into NA (then `if (size > NA)` errored)
+    testthat::local_mocked_bindings(.available_memory_mb = function() 1024^2)
+    v <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 1000, ymin = 0, ymax = 1000, crs = "EPSG:32617")
+    terra::values(v) <- TRUE
+    for (f in c("point", "line", "geodesic")) {
+        ceil <- .safe_mc_size_ceiling(v, formula = f)
+        expect_false(is.na(ceil), info = f)
+        expect_gte(ceil, 1L)
+    }
+    expect_identical(.safe_mc_size_ceiling(v, formula = "point"), .Machine$integer.max)
+    expect_silent(.check_mc_size(1000, v, formula = "point", fn_name = "test"))
+})
