@@ -419,7 +419,7 @@
             prob <- if (length(ok) > 1 && all(is.finite(wv)) && any(wv != wv[1])) wv else NULL
             ok[sample.int(length(ok), size, replace = TRUE, prob = prob)]
         },
-        degenerate = .rejection_sample_cells(valid, size, b$n_valid, target = 1),
+        degenerate = .rejection_sample_cells(valid, size, b$n_valid, target = 1, vals = .cell_values_if_fits(valid)),
         binned = .sample_from_bins(b, size)
     )
     .jitter_in_cells(valid, cells)
@@ -452,7 +452,7 @@
 #' @param exp_ceiling upper bound on the oversampling factor
 #' @return integer vector of `m` cell numbers
 #' @noRd
-.rejection_sample_cells <- function(r, m, match_count, target, safety_margin = 3, exp_ceiling = 2000) {
+.rejection_sample_cells <- function(r, m, match_count, target, safety_margin = 3, exp_ceiling = 2000, vals = NULL) {
     if (m <= 0) {
         return(integer(0))
     }
@@ -461,15 +461,31 @@
     hits <- integer(0)
     for (round in 1:5) {
         cnrs <- sample.int(n_grid, (m - length(hits)) * exp_try, replace = TRUE)
-        vals <- r[cnrs][[1]]
-        hits <- c(hits, cnrs[!is.na(vals) & vals == target])
+        v <- if (is.null(vals)) r[cnrs][[1]] else vals[cnrs]
+        hits <- c(hits, cnrs[!is.na(v) & v == target])
         if (length(hits) >= m) {
             return(hits[seq_len(m)])
         }
         exp_try <- min(exp_try * 4, exp_ceiling)
     }
-    pool <- terra::cells(r, target)[[1]]
+    pool <- if (is.null(vals)) terra::cells(r, target)[[1]] else which(vals == target)
     c(hits, pool[sample.int(length(pool), m - length(hits), replace = TRUE)])
+}
+
+#' All of `r`'s cell values as one vector when they fit comfortably in
+#' memory, else `NULL`. `.rejection_sample_cells()` is called once per
+#' bin, and each `r[cnrs]` read is a separate terra call with a fixed
+#' overhead (~ms, far more on a slow temp filesystem): with hundreds of
+#' bins that overhead, not the sampling, was ~4 s per index call
+#' regardless of the shape's size. Reading the values once and indexing
+#' the vector draws exactly the same cells (same random numbers consumed,
+#' same comparisons), so results are unchanged.
+#' @noRd
+.cell_values_if_fits <- function(r, mem_fraction = 0.1) {
+    if (terra::ncell(r) * 8 > .available_memory_mb() * 1024^2 * mem_fraction) {
+        return(NULL)
+    }
+    terra::values(r, mat = FALSE)
 }
 
 #' Draws `size` cells from a `"binned"` `.bin_index_raster()` result: one
@@ -497,8 +513,9 @@
     bin_draw <- sample.int(n_bin_actual, size, replace = TRUE, prob = bin_mass)
     needed <- tabulate(bin_draw, nbins = n_bin_actual)
 
+    vals <- .cell_values_if_fits(b$r_idx)
     all_cells <- which(needed > 0) |>
-        purrr::map(\(k) .rejection_sample_cells(b$r_idx, needed[k], bin_count[k], bin_value[k])) |>
+        purrr::map(\(k) .rejection_sample_cells(b$r_idx, needed[k], bin_count[k], bin_value[k], vals = vals)) |>
         purrr::list_c()
     all_cells[sample.int(length(all_cells))]
 }
