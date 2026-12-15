@@ -383,12 +383,16 @@ gm_geodesic_core_index <- function(rast, weighted = TRUE, n_bins = 100) {
     }
 
     w <- .resolve_weight_raster(rast, prep$valid, weighted)
+    # The cost field is 1 / density for both the observed shape and the reference, so both depth fields
+    # are in the same units. Passing the raw per-cell weight here while the reference uses w / cell_area
+    # made the reference cost cell_area times larger and drove the weighted index to about 1 / cell_area.
+    density <- w / prep$cell_area
 
     # --- Observed weighted geodesic depth field ---
-    depth <- .geodesic_depth_field(prep$valid, w, weighted)
+    depth <- .geodesic_depth_field(prep$valid, density, weighted)
 
     # --- Optimal concentric reference depth field ---
-    bins <- .adaptive_density_bins(prep$valid, w / prep$cell_area, n_bins)
+    bins <- .adaptive_density_bins(prep$valid, density, n_bins)
     ref <- .reference_disk_raster_weighted(prep$cell_area, bins$density, bins$count)
     ref_depth <- .geodesic_depth_field(ref$valid, ref$weight, weighted)
 
