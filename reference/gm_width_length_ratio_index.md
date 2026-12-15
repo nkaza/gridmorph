@@ -3,13 +3,12 @@
 The shorter side of the shape's minimum-area bounding rectangle, at ANY
 rotation, over the longer side, in `(0, 1]`, `1` = that rectangle is a
 square. Found via rotating calipers over the shape's own convex hull
-([`terra::convHull()`](https://rspatial.github.io/terra/reference/convhull.html)) -
-deliberately not the raster's axis-aligned extent: an axis-aligned box
-scores a shape's elongation relative to how it happens to be oriented on
-the grid, not relative to the shape itself, so rotating a shape in
-place, without changing it otherwise, could swing that score anywhere
-from its true value up to a coincidental `1`. No `weighted` argument -
-see this file's own header for why.
+(`.convex_hull()`) - deliberately not the raster's axis-aligned extent:
+an axis-aligned box scores a shape's elongation relative to how it
+happens to be oriented on the grid, not relative to the shape itself, so
+rotating a shape in place, without changing it otherwise, could swing
+that score anywhere from its true value up to a coincidental `1`. No
+`weighted` argument - see this file's own header for why.
 
 ## Usage
 

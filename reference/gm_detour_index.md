@@ -8,10 +8,8 @@ Angel, Parent & Civco (2010) introduce this to measure how hard a shape
 is to circumnavigate as an obstacle. The hull's own perimeter needs no
 marching-squares correction (unlike
 [`gm_polsby_popper_index()`](https://nkaza.github.io/gridmorph/reference/gm_polsby_popper_index.md)'s
-raw shape perimeter) -
-[`terra::convHull()`](https://rspatial.github.io/terra/reference/convhull.html)'s
-output is already a proper straight-edged polygon, not a raster-traced
-boundary.
+raw shape perimeter) - `.convex_hull()`'s output is already a proper
+straight-edged polygon, not a raster-traced boundary.
 
 ## Usage
 

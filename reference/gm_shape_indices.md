@@ -146,7 +146,7 @@ gm_shape_indices(r, size = 1000, seed = 1)
 #>             exchange        geodesic_span       geodesic_chord 
 #>            0.9092971            0.9737567            0.9733866 
 #>        geodesic_core 
-#>            0.9186095 
+#>            0.9759387 
 
 # a subset
 gm_shape_indices(r, which = c("hull_ratio", "polsby_popper", "reock"))

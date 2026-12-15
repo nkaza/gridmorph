@@ -6,7 +6,7 @@ own score on an actual rasterized disk at rast's own cell size and
 area. Angel, Parent &amp;amp; Civco (2010) introduce this to measure how hard a
 shape is to circumnavigate as an obstacle. The hull's own perimeter
 needs no marching-squares correction (unlike
-gm_polsby_popper_index()'s raw shape perimeter) - terra::convHull()'s
+gm_polsby_popper_index()'s raw shape perimeter) - .convex_hull()'s
 output is already a proper straight-edged polygon, not a raster-traced
 boundary."><meta property="og:description" content="raw / ref_index, in (0, 1], 1 = a circle, where raw is the
 ratio of the equal-area circle's analytical perimeter to the perimeter
@@ -15,7 +15,7 @@ own score on an actual rasterized disk at rast's own cell size and
 area. Angel, Parent &amp;amp; Civco (2010) introduce this to measure how hard a
 shape is to circumnavigate as an obstacle. The hull's own perimeter
 needs no marching-squares correction (unlike
-gm_polsby_popper_index()'s raw shape perimeter) - terra::convHull()'s
+gm_polsby_popper_index()'s raw shape perimeter) - .convex_hull()'s
 output is already a proper straight-edged polygon, not a raster-traced
 boundary."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@ boundary."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gridmorph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ own score on an actual rasterized disk at <code>rast</code>'s own cell size and
 area. Angel, Parent &amp; Civco (2010) introduce this to measure how hard a
 shape is to circumnavigate as an obstacle. The hull's own perimeter
 needs no marching-squares correction (unlike
-<code><a href="gm_polsby_popper_index.html">gm_polsby_popper_index()</a></code>'s raw shape perimeter) - <code><a href="https://rspatial.github.io/terra/reference/convhull.html" class="external-link">terra::convHull()</a></code>'s
+<code><a href="gm_polsby_popper_index.html">gm_polsby_popper_index()</a></code>'s raw shape perimeter) - <code>.convex_hull()</code>'s
 output is already a proper straight-edged polygon, not a raster-traced
 boundary.</p>
     </div>
