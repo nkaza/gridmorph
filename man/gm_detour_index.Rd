@@ -31,7 +31,7 @@ own score on an actual rasterized disk at \code{rast}'s own cell size and
 area. Angel, Parent & Civco (2010) introduce this to measure how hard a
 shape is to circumnavigate as an obstacle. The hull's own perimeter
 needs no marching-squares correction (unlike
-\code{gm_polsby_popper_index()}'s raw shape perimeter) - \code{terra::convHull()}'s
+\code{gm_polsby_popper_index()}'s raw shape perimeter) - \code{.convex_hull()}'s
 output is already a proper straight-edged polygon, not a raster-traced
 boundary.
 }

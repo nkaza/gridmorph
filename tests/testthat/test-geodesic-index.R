@@ -268,42 +268,93 @@ make_core_disk <- function(n = 61, radius = 20, res = 1) {
     terra::ifel(d <= radius * res, 1 + 9 * (1 - d / (radius * res)), 0)
 }
 
+core <- function(r, ...) gm_geodesic_core_index(r, ...)$index
+
+shuffle_density <- function(r, seed = 1) {
+    set.seed(seed)
+    v <- terra::values(r)
+    i <- which(v > 0)
+    v[i] <- sample(v[i])
+    out <- r
+    terra::values(out) <- v
+    out
+}
+
 test_that("a centre-dense disk scores close to 1 on weighted geodesic_core, on unit and 100 m cells", {
-    expect_equal(gm_geodesic_core_index(make_core_disk(res = 1))$index, 1, tolerance = 0.02)
-    # Regression: the observed cost field used 1 / (weight per cell) while the reference used
-    # 1 / (weight per unit area), so on 100 m cells the index collapsed to about 1 / cell_area = 1e-4.
-    expect_equal(gm_geodesic_core_index(make_core_disk(res = 100))$index, 1, tolerance = 0.02)
+    expect_equal(core(make_core_disk(res = 1)), 1, tolerance = 0.02)
+    # Regression: the observed cost field once used weight per cell while the reference used weight per unit
+    # area, so on 100 m cells the index collapsed to about 1 / cell_area = 1e-4.
+    expect_equal(core(make_core_disk(res = 100)), 1, tolerance = 0.02)
 })
 
 test_that("weighted geodesic_core does not depend on cell size or on the scale of the weights", {
-    r1 <- make_core_disk(res = 1)
-    r100 <- make_core_disk(res = 100)
-    i1 <- gm_geodesic_core_index(r1)$index
-    expect_equal(gm_geodesic_core_index(r100)$index, i1, tolerance = 1e-3)
-    expect_equal(gm_geodesic_core_index(r100 * 1000)$index, gm_geodesic_core_index(r100)$index, tolerance = 1e-3)
+    r1 <- shuffle_density(make_core_disk(res = 1))
+    r100 <- shuffle_density(make_core_disk(res = 100))
+    # exact reference (one ring per cell): invariant to floating-point precision
+    exact <- function(r) core(r, n_bins = 1e4)
+    expect_equal(exact(r100), exact(r1), tolerance = 1e-6)
+    expect_equal(exact(r100 * 1000), exact(r100), tolerance = 1e-6)
+    expect_equal(exact(r100 / 1e6), exact(r100), tolerance = 1e-6)
+    # binned reference: bin edges move with floating-point rounding, so allow the binning error
+    expect_equal(core(r100), core(r1), tolerance = 5e-3)
+    expect_equal(core(r100 * 1000), core(r100), tolerance = 5e-3)
 })
 
 test_that("moving the density to the rim, or shuffling it, lowers weighted geodesic_core", {
     r <- make_core_disk(res = 100)
-    centre <- gm_geodesic_core_index(r)$index
-    rim <- gm_geodesic_core_index(terra::ifel(r > 0, 11 - r, 0))$index
-    set.seed(1)
-    v <- terra::values(r)
-    i <- which(v > 0)
-    v[i] <- sample(v[i])
-    shuffled <- r
-    terra::values(shuffled) <- v
-    expect_lt(rim, centre - 0.1)
-    expect_lt(gm_geodesic_core_index(shuffled)$index, centre - 0.1)
+    centre <- core(r)
+    expect_lt(core(terra::ifel(r > 0, 11 - r, 0)), centre - 0.2)
+    expect_lt(core(shuffle_density(r)), centre - 0.2)
 })
 
 test_that("a thin rectangle scores much lower than a disk on weighted geodesic_core", {
     r <- make_core_disk(res = 100)
     terra::values(r) <- 0
     r[28:33, 5:55] <- 5
-    expect_lt(gm_geodesic_core_index(r)$index, 0.5)
+    expect_lt(core(r), 0.5)
+})
+
+test_that("weighted geodesic_core stays in [0, 1] up to grid error", {
+    r <- make_core_disk(res = 100)
+    rect <- r
+    terra::values(rect) <- 0
+    rect[28:33, 5:55] <- 5
+    shapes <- list(
+        r, terra::ifel(r > 0, 11 - r, 0), shuffle_density(r, 1), shuffle_density(r, 2), rect,
+        terra::ifel(r > 0, 1, 0)
+    )
+    for (s in shapes) {
+        res <- gm_geodesic_core_index(s)
+        expect_gte(res$index, 0)
+        expect_lte(res$index, 1.01)
+        # the shape's depth distribution never sits above the reference's, so W1 recovers the same index
+        expect_equal(1 - res$W1 / res$ref_depth, res$index, tolerance = 0.01)
+    }
+})
+
+test_that("a few near-zero cells barely move weighted geodesic_core", {
+    r <- make_core_disk(res = 100)
+    holes <- r
+    set.seed(2)
+    j <- sample(which(terra::values(r)[, 1] > 0), 20)
+    holes[j] <- 1e-4
+    expect_equal(core(holes), core(r), tolerance = 0.1)
+    expect_gt(core(holes), 0.85)
 })
 
 test_that("an unweighted disk scores close to 1 on geodesic_core", {
-    expect_equal(gm_geodesic_core_index(make_core_disk(res = 100), weighted = FALSE)$index, 1, tolerance = 0.02)
+    expect_equal(core(make_core_disk(res = 100), weighted = FALSE), 1, tolerance = 0.02)
+})
+
+test_that("weighted = FALSE on geodesic_core ignores the values of rast", {
+    r <- make_core_disk(res = 100)
+    expect_identical(core(r, weighted = FALSE), core(terra::ifel(r > 0, 1, 0), weighted = FALSE))
+})
+
+test_that("no valid cells gives NA with a warning on geodesic_core", {
+    r <- make_core_disk(res = 100)
+    terra::values(r) <- 0
+    expect_warning(res <- gm_geodesic_core_index(r), "No valid cells")
+    expect_true(is.na(res$index))
+    expect_named(res, c("index", "mean_depth", "ref_depth", "W1", "area", "n_valid_cells"))
 })

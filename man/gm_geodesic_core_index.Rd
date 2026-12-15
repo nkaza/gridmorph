@@ -16,46 +16,61 @@ error, and it's excluded exactly like \code{0}/\code{NA} either way) since it's
 a common symptom of an unconverted "NA sentinel" (e.g. \code{-999} for
 missing data) rather than genuinely intended as excluded shape.}
 
-\item{weighted}{logical, default \code{TRUE}. Unlike every other index in
-this package, \code{rast}'s own cell values (a per-cell DENSITY, same
-convention as \code{gm_depth_index()}'s own \code{weighted} doc) aren't just a
-ring-sorting/mean-weighting factor here - they also set the geodesic
-COST FIELD travelled through (\code{cost = 1/density}, so denser cells are
-cheaper to cross), making the observed depth field itself, not just
-its reference, sensitive to \code{rast}'s values. See this function's own
-details above for why that breaks the rearrangement-inequality
-optimality proof the other weighted indices rely on.}
+\item{weighted}{logical, default \code{TRUE}. When \code{TRUE}, \code{rast}'s cell
+values are a per-cell density (same convention as \code{\link[=gm_depth_index]{gm_depth_index()}})
+and set both the friction surface (\verb{cost = density / mean density})
+and the population weight of each cell's depth. When \code{FALSE}, every
+valid cell has equal weight and the depth is plain geodesic distance.}
 
 \item{n_bins}{integer; number of bins used for weighted reference construction.}
 }
 \value{
-list(index, W1, Wmax, area, n_valid_cells)
+list(index, mean_depth, ref_depth, W1, area, n_valid_cells).
+\code{mean_depth} and \code{ref_depth} are in units of cell size (unweighted) or
+cell size times relative density (weighted).
 }
 \description{
-Compares the distribution of weighted geodesic depths in the observed
-raster against an optimally concentrated equal-area reference via the
-first Wasserstein distance. Unlike span/chord, disconnected components
-are allowed and penalized naturally via depth fragmentation.
+How deep inside the shape its mass sits, measured along paths that stay
+inside the shape, relative to an equal-area disk with the same density
+values arranged in concentric rings, densest at the centre.
 }
 \details{
-\strong{The "optimal" reference is empirically strong, not rearrangement-inequality-proven.}
-The reference places the observed density histogram into concentric
-rings (densest at the centre), the same construction
-\code{gm_moment_of_inertia_index()}/\code{gm_depth_index()} use for their own
-weighted references - but those two are backed by the Hardy-Littlewood
-rearrangement inequality specifically because they weight a FIXED,
-arrangement-independent kernel (distance to a fixed centroid/boundary).
-Here the kernel isn't fixed: weighted geodesic depth is computed under
-a cost field of \code{1/density}, so density's own arrangement changes what
-"depth" even means at every point, not just which points count more -
-rearrangement inequality doesn't cover that self-referential case, and
-no closed-form proof of optimality is claimed. On a disk,
-concentric-rings-densest-at-centre beats both its own exact inversion
-(densest at the rim) and random full permutations of the same density
-histogram on mean geodesic depth - a real, if not exhaustive, margin
-(radially-symmetric and fully-random alternatives were compared;
-off-centre or other structured arrangements weren't ruled out). Treat
-\code{Wmax}/\code{index} as a well-motivated, well-tested comparison, not a
-provably tight bound the way \code{gm_moment_of_inertia_index()}'s \verb{(0, 1]}
-is.
+\strong{Unweighted.} A cell's depth is its geodesic (8-connected
+step) distance to the shape's boundary. In the continuum this equals
+the straight-line distance to the boundary, so the unweighted index is
+close to \code{\link[=gm_depth_index]{gm_depth_index()}} with \code{weighted = FALSE}; it differs mainly
+through the grid metric.
+
+\strong{Weighted.} Each cell is a friction surface with cost equal to its
+density divided by the shape's mean density, and a cell's depth is the
+least-cost path to the boundary. Depth is then the population (per unit
+width) that a resident must cross to leave the shape. Depths are
+averaged over population, not over cells. Since cost goes to 0 as
+density goes to 0, nearly empty cells (for example resampling residue
+of 1e-4 people) act as cheap gaps rather than walls: a few of them
+change the index little, while a connected corridor of them (a river or
+park reaching the centre) lowers it, as it should.
+
+\strong{Index.} \code{index = mean_depth / ref_depth}, the population-weighted
+mean depth of the shape over that of the reference. It is \verb{>= 0} by
+construction and close to 1 for a centre-dense disk. The upper bound of
+1 is empirical, not proven: because the cost depends on the density
+arrangement itself, the rearrangement argument behind
+\code{\link[=gm_depth_index]{gm_depth_index()}}'s bound does not apply. In tests (disks with
+centre-dense, rim-dense and shuffled densities, rectangles, and 12
+cities) the shape's population-weighted depth quantiles never exceeded
+the reference's beyond grid error, so a centre-dense disk can score
+slightly above 1 (about 1.003).
+
+\code{W1} is the first Wasserstein distance between the two
+population-weighted depth distributions, evaluated at midpoint
+quantiles, as a diagnostic. When the shape's depth quantiles never
+exceed the reference's, \code{1 - W1 / ref_depth} equals \code{index}.
+Unlike span/chord, disconnected components are allowed: each part's
+depth is measured to its own boundary.
+
+The index does not depend on cell size or on the scale of \code{rast}'s
+values on resampled synthetic shapes. On real, fragmented grids
+coarser cells fill small gaps and raise the index somewhat, as they do
+for \code{\link[=gm_depth_index]{gm_depth_index()}}.
 }

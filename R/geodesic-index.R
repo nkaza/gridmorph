@@ -9,7 +9,8 @@
 ##   resolution. We use Monte Carlo same-resolution reference disks instead
 ##   of closed forms to cancel out this grid-connectivity bias.
 ## - Weighted: Span/Core have a weighted variant; Chord does not (boundary
-##   cells lack interior mass to weight by).
+##   cells lack interior mass to weight by). Core's weighted cost field is
+##   relative density (finite as density -> 0), not 1/density.
 ## - Sampling (Span/Chord): Each of K draws yields the EXACT target-side
 ##   mean for one gridDist sweep, minimizing variance (vs K-to-K sampling).
 ## - Cleanup: .cleanup_tmpfiles() runs per-iteration to prevent disk bloat.
@@ -41,17 +42,12 @@
 
 #' Generate unified early NA returns for undefined shapes
 #' @noRd
-.early_return_na <- function(prep, type = c("span", "chord", "core"), n_bnd = 0L) {
+.early_return_na <- function(prep, type = c("span", "chord"), n_bnd = 0L) {
     type <- match.arg(type)
     res <- list(index = NA_real_)
 
-    if (type %in% c("span", "chord")) {
-        res$D <- NA_real_
-        res$D_ref <- NA_real_
-    } else if (type == "core") {
-        res$W1 <- NA_real_
-        res$Wmax <- NA_real_
-    }
+    res$D <- NA_real_
+    res$D_ref <- NA_real_
 
     res$area <- prep$area
     res$n_valid_cells <- prep$n_valid
@@ -65,6 +61,12 @@
 
 #' Compute the geodesic depth field from boundary inwards - weighted
 #' (`costDist()`) or plain (`gridDist()`) depending on `weighted`.
+#' With `weighted = TRUE`, `cost` is each cell's friction. The core index
+#' passes density relative to the shape's mean density, so a cell's depth
+#' is the least population (per unit width) crossed to reach the boundary;
+#' cost goes to 0, not infinity, as density goes to 0. The observed shape
+#' and its reference always go through the same branch, so the
+#' costDist/gridDist step convention below cancels in their ratio.
 #' `terra::gridDist()` does NOT use a raster's own cell VALUES as a cost
 #' surface at all - cells valued 1 vs 1000 give identical distances - it
 #' only uses them to tell `NA`/impassable cells apart from
@@ -93,11 +95,10 @@
 #' all, so it silently returns an all-zero "no boundary anywhere" result
 #' instead of erroring.
 #' @noRd
-.geodesic_depth_field <- function(valid, weight, weighted) {
+.geodesic_depth_field <- function(valid, cost, weighted) {
     boundary <- .boundary_cells(valid)
     if (weighted) {
-        cost <- 1 / weight
-        cost[!valid] <- NA
+        cost <- terra::ifel(valid, cost, NA)
         cost[boundary] <- 0
         terra::costDist(cost, target = 0)
     } else {
@@ -105,6 +106,16 @@
         src[boundary] <- 0
         terra::gridDist(src, target = 0)
     }
+}
+
+#' Weighted quantiles at midpoint probabilities. `probs` must not include
+#' 0 or 1: an endpoint makes a single extreme cell one of the quantiles.
+#' @noRd
+.weighted_quantiles <- function(x, w, probs) {
+    o <- order(x)
+    x <- x[o]
+    cw <- cumsum(w[o]) / sum(w)
+    x[pmin(findInterval(probs, cw) + 1L, length(x))]
 }
 
 #' For each src_cell, exact weighted mean distance over target_weight support.
@@ -334,93 +345,117 @@ gm_geodesic_chord_index <- function(rast, size = 40, seed = NULL) {
 
 #' Geodesic core index for a terra raster
 #'
-#' Compares the distribution of weighted geodesic depths in the observed
-#' raster against an optimally concentrated equal-area reference via the
-#' first Wasserstein distance. Unlike span/chord, disconnected components
-#' are allowed and penalized naturally via depth fragmentation.
+#' How deep inside the shape its mass sits, measured along paths that stay
+#' inside the shape, relative to an equal-area disk with the same density
+#' values arranged in concentric rings, densest at the centre.
 #'
-#' **The "optimal" reference is empirically strong, not rearrangement-inequality-proven.**
-#' The reference places the observed density histogram into concentric
-#' rings (densest at the centre), the same construction
-#' `gm_moment_of_inertia_index()`/`gm_depth_index()` use for their own
-#' weighted references - but those two are backed by the Hardy-Littlewood
-#' rearrangement inequality specifically because they weight a FIXED,
-#' arrangement-independent kernel (distance to a fixed centroid/boundary).
-#' Here the kernel isn't fixed: weighted geodesic depth is computed under
-#' a cost field of `1/density`, so density's own arrangement changes what
-#' "depth" even means at every point, not just which points count more -
-#' rearrangement inequality doesn't cover that self-referential case, and
-#' no closed-form proof of optimality is claimed. On a disk,
-#' concentric-rings-densest-at-centre beats both its own exact inversion
-#' (densest at the rim) and random full permutations of the same density
-#' histogram on mean geodesic depth - a real, if not exhaustive, margin
-#' (radially-symmetric and fully-random alternatives were compared;
-#' off-centre or other structured arrangements weren't ruled out). Treat
-#' `Wmax`/`index` as a well-motivated, well-tested comparison, not a
-#' provably tight bound the way `gm_moment_of_inertia_index()`'s `(0, 1]`
-#' is.
+#' **Unweighted.** A cell's depth is its geodesic (8-connected
+#' step) distance to the shape's boundary. In the continuum this equals
+#' the straight-line distance to the boundary, so the unweighted index is
+#' close to [gm_depth_index()] with `weighted = FALSE`; it differs mainly
+#' through the grid metric.
+#'
+#' **Weighted.** Each cell is a friction surface with cost equal to its
+#' density divided by the shape's mean density, and a cell's depth is the
+#' least-cost path to the boundary. Depth is then the population (per unit
+#' width) that a resident must cross to leave the shape. Depths are
+#' averaged over population, not over cells. Since cost goes to 0 as
+#' density goes to 0, nearly empty cells (for example resampling residue
+#' of 1e-4 people) act as cheap gaps rather than walls: a few of them
+#' change the index little, while a connected corridor of them (a river or
+#' park reaching the centre) lowers it, as it should.
+#'
+#' **Index.** `index = mean_depth / ref_depth`, the population-weighted
+#' mean depth of the shape over that of the reference. It is `>= 0` by
+#' construction and close to 1 for a centre-dense disk. The upper bound of
+#' 1 is empirical, not proven: because the cost depends on the density
+#' arrangement itself, the rearrangement argument behind
+#' [gm_depth_index()]'s bound does not apply. In tests (disks with
+#' centre-dense, rim-dense and shuffled densities, rectangles, and 12
+#' cities) the shape's population-weighted depth quantiles never exceeded
+#' the reference's beyond grid error, so a centre-dense disk can score
+#' slightly above 1 (about 1.003).
+#'
+#' `W1` is the first Wasserstein distance between the two
+#' population-weighted depth distributions, evaluated at midpoint
+#' quantiles, as a diagnostic. When the shape's depth quantiles never
+#' exceed the reference's, `1 - W1 / ref_depth` equals `index`.
+#' Unlike span/chord, disconnected components are allowed: each part's
+#' depth is measured to its own boundary.
+#'
+#' The index does not depend on cell size or on the scale of `rast`'s
+#' values on resampled synthetic shapes. On real, fragmented grids
+#' coarser cells fill small gaps and raise the index somewhat, as they do
+#' for [gm_depth_index()].
 #'
 #' @inheritParams gm_depth_index
-#' @param weighted logical, default `TRUE`. Unlike every other index in
-#'   this package, `rast`'s own cell values (a per-cell DENSITY, same
-#'   convention as `gm_depth_index()`'s own `weighted` doc) aren't just a
-#'   ring-sorting/mean-weighting factor here - they also set the geodesic
-#'   COST FIELD travelled through (`cost = 1/density`, so denser cells are
-#'   cheaper to cross), making the observed depth field itself, not just
-#'   its reference, sensitive to `rast`'s values. See this function's own
-#'   details above for why that breaks the rearrangement-inequality
-#'   optimality proof the other weighted indices rely on.
+#' @param weighted logical, default `TRUE`. When `TRUE`, `rast`'s cell
+#'   values are a per-cell density (same convention as [gm_depth_index()])
+#'   and set both the friction surface (`cost = density / mean density`)
+#'   and the population weight of each cell's depth. When `FALSE`, every
+#'   valid cell has equal weight and the depth is plain geodesic distance.
 #' @param n_bins integer; number of bins used for weighted reference construction.
-#' @return list(index, W1, Wmax, area, n_valid_cells)
+#' @return list(index, mean_depth, ref_depth, W1, area, n_valid_cells).
+#'   `mean_depth` and `ref_depth` are in units of cell size (unweighted) or
+#'   cell size times relative density (weighted).
 #' @export
 gm_geodesic_core_index <- function(rast, weighted = TRUE, n_bins = 100) {
     on.exit(.cleanup_tmpfiles(), add = TRUE)
     prep <- .prep_geodesic_input(rast, "gm_geodesic_core_index")
+    na_out <- list(
+        index = NA_real_, mean_depth = NA_real_, ref_depth = NA_real_, W1 = NA_real_,
+        area = prep$area, n_valid_cells = prep$n_valid
+    )
 
     if (prep$n_valid == 0) {
         warning("No valid cells; index is not defined.")
-        return(.early_return_na(prep, type = "chord", n_bnd = 0L))
+        return(na_out)
     }
 
     w <- .resolve_weight_raster(rast, prep$valid, weighted)
-    # The cost field is 1 / density for both the observed shape and the reference, so both depth fields
-    # are in the same units. Passing the raw per-cell weight here while the reference uses w / cell_area
-    # made the reference cost cell_area times larger and drove the weighted index to about 1 / cell_area.
-    density <- w / prep$cell_area
+    density <- terra::ifel(prep$valid, w / prep$cell_area, NA)
+    # Relative density: dimensionless, so the index does not depend on the scale of the weights.
+    # The reference uses the same divisor, so both depth fields are in the same units.
+    mean_density <- as.numeric(terra::global(density, "mean", na.rm = TRUE)[1, 1])
+    rel <- density / mean_density
 
-    # --- Observed weighted geodesic depth field ---
-    depth <- .geodesic_depth_field(prep$valid, density, weighted)
+    # --- Observed depth field ---
+    depth <- .geodesic_depth_field(prep$valid, rel, weighted)
 
-    # --- Optimal concentric reference depth field ---
+    # --- Concentric reference: same density values, densest ring at the centre ---
     bins <- .adaptive_density_bins(prep$valid, density, n_bins)
-    ref <- .reference_disk_raster_weighted(prep$cell_area, bins$density, bins$count)
+    ref <- .reference_disk_raster_weighted(prep$cell_area, bins$density / mean_density, bins$count)
     ref_depth <- .geodesic_depth_field(ref$valid, ref$weight, weighted)
 
-    # --- Wasserstein distance ---
-    probs <- seq(0, 1, length.out = 2000)
+    d <- as.vector(terra::values(depth))
+    p <- as.vector(terra::values(rel))
+    keep <- is.finite(d) & is.finite(p)
+    d <- d[keep]
+    p <- p[keep]
 
-    depth_values <- terra::values(depth)
-    depth_values <- depth_values[is.finite(depth_values)]
+    rd <- as.vector(terra::values(ref_depth))
+    rp <- as.vector(terra::values(ref$weight))
+    rkeep <- is.finite(rd) & is.finite(rp)
+    rd <- rd[rkeep]
+    rp <- rp[rkeep]
 
-    ref_values <- terra::values(ref_depth)
-    ref_values <- ref_values[is.finite(ref_values)]
-
-    if (length(depth_values) == 0 || length(ref_values) == 0) {
+    if (length(d) == 0 || length(rd) == 0) {
         warning("No finite geodesic depth values; index is not defined.")
-        return(.early_return_na(prep, type = "core"))
+        return(na_out)
     }
-    if (max(ref_values) <= .Machine$double.eps) {
+
+    mean_depth <- sum(p * d) / sum(p)
+    ref_mean <- sum(rp * rd) / sum(rp)
+    if (ref_mean <= .Machine$double.eps) {
         warning("Reference raster has no measurable geodesic core; index is not defined.")
-        return(.early_return_na(prep, type = "core"))
+        return(na_out)
     }
 
-    q_depth <- stats::quantile(depth_values, probs = probs, names = FALSE)
-    q_ref <- stats::quantile(ref_values, probs = probs, names = FALSE)
+    probs <- (seq_len(2000) - 0.5) / 2000
+    W1 <- mean(abs(.weighted_quantiles(d, p, probs) - .weighted_quantiles(rd, rp, probs)))
 
-    W1 <- mean(abs(q_depth - q_ref))
-    Wmax <- mean(q_ref) # Max possible W1 (dist to degenerate zero-depth)
-
-    index <- 1 - W1 / Wmax
-
-    list(index = index, W1 = W1, Wmax = Wmax, area = prep$area, n_valid_cells = prep$n_valid)
+    list(
+        index = mean_depth / ref_mean, mean_depth = mean_depth, ref_depth = ref_mean, W1 = W1,
+        area = prep$area, n_valid_cells = prep$n_valid
+    )
 }
